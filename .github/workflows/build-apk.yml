@@ -32,6 +32,12 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platform-tools" "platforms;android-37" || true
 
+      - name: Guardar a chave de assinatura entre versoes
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: checklist-assinatura-v1
+
       - name: Chave fixa (para as atualizacoes instalarem por cima)
         if: ${{ env.KS != '' }}
         run: |

@@ -6,7 +6,15 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_paw",
       "iconColor": "#8054D8",
-      "presentationOptions": ["banner", "sound", "list"]
+      "presentationOptions": [
+        "banner",
+        "sound",
+        "list"
+      ]
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
     }
   }
 }
