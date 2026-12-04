@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111B45">
+<script>try{var k=localStorage.getItem("checklistVet.v1.skin"),T={cafe:["d","#1E1612"],dia:["l","#F6F1E7"],algodao:["l","#FBF3F6"],brisa:["l","#F1F7F8"],pessego:["l","#FDF5EF"]};if(T[k]){var h=document.documentElement;h.dataset.skin=k;if(T[k][0]=="l")h.dataset.mode="light";document.querySelector("meta[name=theme-color]").content=T[k][1]}}catch(e){}</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Checklist</title>
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carinhoso e noturno, com bichinhos fofos
+   IDEA: uma prancheta de tarefas com pata no clipe
+   PICTURE: cão e gato no topo, bichinhos dormindo ao pé da lista
+   COLOUR and TYPE: azul-marinho #111B45, índigo #29366F, roxo #8054D8, lavanda, azul-claro; Nunito arredondada
+   LAYOUT: uma coluna de celular, abas, cartão de progresso, itens, botão + flutuante */
+:root{color-scheme:dark;
+--navy:#111B45;--indigo:#29366F;--purple:#8054D8;--lav:#C8B5F2;--sky:#70C8F5;--white:#F5F2FF;
+--bg:var(--navy);--card:color-mix(in srgb,var(--indigo) 82%,var(--navy));--ink:var(--white);--mut:color-mix(in srgb,var(--lav) 78%,var(--indigo));
+--line:color-mix(in srgb,var(--lav) 20%,var(--indigo));--track:color-mix(in srgb,var(--navy) 55%,var(--indigo));--acc:var(--purple);--accd:var(--lav);
+--soft:color-mix(in srgb,var(--purple) 28%,var(--indigo));--grad:linear-gradient(90deg,var(--purple),color-mix(in srgb,var(--purple) 55%,var(--lav)));
+--sh:0 6px 20px rgba(5,8,30,.45)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 60% at 50% 105%,color-mix(in srgb,var(--purple) 35%,var(--navy)),transparent 60%) fixed,linear-gradient(180deg,var(--navy),color-mix(in srgb,var(--indigo) 35%,var(--navy))) fixed;background-color:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:12px}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic .f{fill:currentColor;stroke:none}
+.app{max-width:560px;margin:0 auto;min-height:100%;position:relative;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+body{transition:background-color .3s,color .3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hello{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:18px;overflow-y:auto;
+ padding:calc(26px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));text-align:center;background:var(--bg);
+ background-image:radial-gradient(120% 55% at 50% 110%,color-mix(in srgb,var(--purple) 32%,transparent),transparent 62%),radial-gradient(90% 40% at 50% -10%,color-mix(in srgb,var(--lav) 18%,transparent),transparent 70%);
+ transition:opacity .45s,transform .45s}
+.hello.out{opacity:0;transform:translateY(-24px);pointer-events:none}
+.hello .top2{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.hello .today{font-size:15px;font-weight:800;color:var(--mut)}
+.hello .today::first-letter{text-transform:uppercase}
+.hello h1{margin:0;font-size:clamp(40px,12vw,56px);line-height:1.05;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:12px}
+.hello h1 .ic{width:.8em;height:.8em;color:var(--purple);stroke-width:2}
+.hello .pic{width:min(330px,82%);aspect-ratio:408/160;border-radius:26px;background:url(img/banner.jpg) center/cover;box-shadow:0 0 0 2px color-mix(in srgb,var(--lav) 45%,transparent),0 10px 30px color-mix(in srgb,var(--purple) 40%,transparent)}
+.hello .pic.sleep{background:none;box-shadow:none;aspect-ratio:auto;display:flex;justify-content:center;align-items:flex-end;gap:2px}
+.hello .pic.sleep img{width:48%;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--purple) 55%,transparent))}
+[data-skin=dia] .hello .pic:not(.sleep){background-image:url(img/banner_day.jpg)}[data-skin=cafe] .hello .pic:not(.sleep){background-image:url(img/banner_cafe.jpg)}
+[data-skin=algodao] .hello .pic:not(.sleep){background-image:url(img/banner_algodao.jpg)}[data-skin=brisa] .hello .pic:not(.sleep){background-image:url(img/banner_brisa.jpg)}[data-skin=pessego] .hello .pic:not(.sleep){background-image:url(img/banner_pessego.jpg)}
+[data-mode=light] .hello .pic:not(.sleep){box-shadow:0 0 0 2px var(--line),0 10px 26px color-mix(in srgb,var(--ink) 14%,transparent)}
+[data-mode=light] .hello .pic.sleep img{filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--ink) 18%,transparent))}
+.verse{width:min(520px,100%);margin:0;padding:24px 22px 18px;border-radius:26px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);position:relative}
+.verse::before{content:"\201C";position:absolute;top:-6px;left:16px;font:900 64px/1 Georgia,serif;color:var(--purple);opacity:.55}
+.verse p{margin:0;font-size:clamp(18px,5vw,21px);line-height:1.5;font-weight:700;color:var(--ink);text-wrap:pretty}
+.verse footer{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.verse cite{font-style:normal;font-weight:900;color:var(--accd)}
+[data-mode=light] .verse cite{color:var(--accd)}
+.verse .again{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;color:var(--mut);font-weight:800;font-size:14px}
+.verse .again .ic{width:18px;height:18px}
+.verse .again:active{background:var(--soft)}
+.verse.swap p,.verse.swap cite{animation:vin .45s}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}}
+.credit{font-size:12px;color:var(--mut);max-width:440px;line-height:1.4}
+.go{width:76px;height:76px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:var(--grad);
+ box-shadow:0 10px 28px color-mix(in srgb,var(--purple) 50%,transparent),0 0 0 4px color-mix(in srgb,var(--purple) 22%,transparent);animation:nudge 2.4s ease-in-out infinite}
+.go .ic{width:36px;height:36px;stroke-width:2.6}
+.go:active{transform:scale(.94)}
+@keyframes nudge{0%,70%,100%{transform:none}80%{transform:translateX(6px)}90%{transform:translateX(0)}}
+.hello .mid{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+</style>
+<section class="hello" id="hello" role="dialog" aria-label="Boas-vindas">
+  <div class="top2"><span class="today" id="hToday"></span><h1 id="hGreet"><span id="hTxt">Olá</span></h1></div>
+  <div class="mid"><div class="pic" id="hPic" role="img" aria-label="Cachorro e gato"></div>
+  <blockquote class="verse" id="hVerse"><p id="hV"></p><footer><cite id="hR"></cite><button class="again" id="hAgain" type="button" aria-label="Outro versículo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>Outro</button></footer></blockquote></div>
+  <div class="mid" style="gap:14px"><button class="go" id="hGo" type="button" aria-label="Entrar no app"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <span class="credit">Bíblia Livre (BLIVRE) © Diego Santos, Mario Sérgio e Marco Teles · CC BY 4.0 BR</span></div>
+</section>
+<div class="app">
+
+<style>
+.top{position:relative;min-height:156px;padding:calc(14px + env(safe-area-inset-top)) 18px 0}
+.brand{display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+.brand .ic{width:44px;height:44px;color:var(--ink);stroke-width:1.7}
+.brand h1{margin:0;font-size:31px;line-height:1.05;font-weight:900;letter-spacing:-.3px;color:var(--ink)}
+.brand small{display:block;font-size:13px;font-weight:700;color:var(--mut);letter-spacing:.1px}
+.tools{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:4px;z-index:3}
+.tbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--ink)}
+.tbtn:active{background:var(--soft)}
+.hero{position:absolute;right:14px;bottom:20px;height:clamp(76px,22vw,112px);max-width:72%;bottom:18px;aspect-ratio:408/160;background:url(img/banner.jpg) center/cover;border-radius:24px;
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--lav) 55%,transparent),0 8px 28px color-mix(in srgb,var(--purple) 55%,transparent)}
+.curve{position:absolute;left:0;right:0;bottom:0;height:22px;width:100%;color:color-mix(in srgb,var(--purple) 70%,var(--lav))}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="18" rx="3"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><path d="M9 3.5h6"/><g class="f"><circle cx="9" cy="11.4" r="1.15"/><circle cx="11" cy="9.6" r="1.15"/><circle cx="13" cy="9.6" r="1.15"/><circle cx="15" cy="11.4" r="1.15"/><path d="M12 12.4c-1.7 0-3.1 1.8-3.1 3.1 0 .9.7 1.3 1.6 1.2.6-.1 1-.4 1.5-.4s.9.3 1.5.4c.9.1 1.6-.3 1.6-1.2 0-1.3-1.4-3.1-3.1-3.1z"/></g></svg>
+    <div><h1>Checklist</h1></div>
+  </div>
+  <div class="tools">
+    <button class="tbtn" data-act="search" aria-label="Buscar"><svg class="ic" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+    <button class="tbtn" data-act="settings" aria-label="Configurações"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5l1.6 2.3 2.7-.7.6 2.7 2.6 1-.9 2.6 1.9 2.1-1.9 2.1.9 2.6-2.6 1-.6 2.7-2.7-.7L12 21.5l-1.6-2.3-2.7.7-.6-2.7-2.6-1 .9-2.6L3.5 11.5l1.9-2.1-.9-2.6 2.6-1 .6-2.7 2.7.7z"/></svg></button>
+  </div>
+  <div class="hero" role="img" aria-label="Cachorro e gato abraçados"></div>
+  <svg class="curve" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 21C90 8 190 4 400 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+</header>
+
+<style>
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px 14px 4px}
+.tab{height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:clamp(14px,3.9vw,16px);padding:0 6px;white-space:nowrap;color:var(--ink);transition:background .2s,color .2s}
+.tab[aria-selected=true]{background:var(--grad);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--purple) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+.tab .ic{width:20px;height:20px}
+@media(max-width:374px){.tab .ic{display:none}}
+.divider{display:flex;align-items:center;gap:10px;padding:6px 18px 10px}
+.divider::before,.divider::after{content:"";flex:1;height:1.5px;background:var(--line)}
+.divider .ic{width:20px;height:20px;color:var(--purple)}
+</style>
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="hoje" aria-selected="true"></button>
+  <button class="tab" role="tab" data-tab="listas" aria-selected="false"></button>
+  <button class="tab" role="tab" data-tab="feitas" aria-selected="false"></button>
+</nav>
+<div class="divider" aria-hidden="true"><svg class="ic paw" viewBox="0 0 24 24"></svg></div>
+
+<style>
+main{padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh)}
+.prog{padding:18px 16px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;position:relative;overflow:hidden}
+.prog>.ic{width:50px;height:50px;color:var(--ink);stroke-width:1.6;grid-row:span 2}
+.prog h2{margin:0;font-size:clamp(19px,5.4vw,24px);position:relative;z-index:1;line-height:1.15;font-weight:900;text-wrap:balance;text-align:left;overflow-wrap:anywhere}
+.prog .sub{grid-column:2;color:var(--mut);font-size:15px}
+.prog .when{grid-column:2;color:var(--sky);font-size:14px;font-weight:800;margin-top:-2px}
+.prog .when::first-letter{text-transform:uppercase}
+.prog:has(.when)>.ic{grid-row:span 3}
+.prog .more{grid-row:1/3;grid-column:3;align-self:start}
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin-top:12px}
+.track{flex:1;height:16px;border-radius:99px;background:var(--track);overflow:hidden}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--sky));box-shadow:0 0 12px color-mix(in srgb,var(--sky) 45%,transparent);transition:width .45s cubic-bezier(.3,1.3,.5,1)}
+.pct{font-size:22px;font-weight:900;min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+.prog>.ghostpaw{position:absolute;right:46px;top:8px;width:54px;height:54px;color:var(--purple);opacity:.9;pointer-events:none}
+.more{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink)}
+.more:active{background:var(--soft)}
+.items{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:6px 4px 6px 14px;min-height:64px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px rgba(5,8,30,.25);transition:background .2s}
+.item.hl{animation:hl 1.4s}
+@keyframes hl{0%,40%{background:var(--soft)}}
+.chk{width:36px;height:36px;border-radius:9px;border:2.4px solid color-mix(in srgb,var(--white) 80%,transparent);display:grid;place-items:center;flex:none;color:#fff;transition:background .15s,border-color .15s}
+.chk .ic{width:22px;height:22px;stroke-width:3;opacity:0;transform:scale(.4);transition:.2s}
+.chk[aria-checked=true]{background:linear-gradient(160deg,color-mix(in srgb,var(--sky) 70%,#fff),var(--sky));border-color:var(--sky);box-shadow:0 0 10px color-mix(in srgb,var(--sky) 40%,transparent)}
+.chk[aria-checked=true] .ic{opacity:1;transform:none}
+.chk.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.15)}}
+.tagic{width:34px;height:34px;display:grid;place-items:center;color:var(--lav);flex:none}
+.tagic .ic{width:30px;height:30px;stroke-width:1.7}
+.txt{flex:1;font-size:18px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;text-align:left;padding:8px 0}
+.done .txt{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--mut)}
+.done .tagic{opacity:.6}
+.quick{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 6px 6px 14px;border-radius:18px;border:2px dashed var(--line);min-height:60px}
+.quick .ic{color:var(--purple)}
+.quick input{flex:1;border:0;background:none;font-size:17px;font-weight:700;outline:none;min-height:44px}
+.quick input::placeholder{color:var(--mut);font-weight:600}
+.quick button{height:44px;padding:0 16px;border-radius:12px;background:var(--grad);color:#fff;font-weight:800;box-shadow:0 4px 14px color-mix(in srgb,var(--purple) 45%,transparent)}
+.quick:focus-within{border-color:var(--purple);background:var(--card)}
+.scene{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:30px 0 0;opacity:.95}
+.scene img{width:min(44%,200px);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--purple) 60%,transparent))}
+
+</style>
+<style>
+.cal{margin:0 0 14px;padding:12px 8px 10px;border-radius:24px;background:linear-gradient(180deg,color-mix(in srgb,var(--purple) 22%,var(--card)),var(--card));border:1px solid var(--line);box-shadow:var(--sh)}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 6px}
+.mbtn{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:900;font-size:18px;color:var(--ink);text-transform:capitalize}
+.mbtn .ic{color:var(--lav)}
+.nav{display:flex;align-items:center;gap:2px}
+.tbtn.sm{width:40px;height:40px;color:var(--lav)}
+.tchip{height:34px;padding:0 12px;border-radius:99px;background:color-mix(in srgb,var(--sky) 20%,transparent);color:var(--sky);font-weight:800;font-size:14px;margin-right:4px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;touch-action:pan-y}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 8px;border-radius:999px;color:var(--mut);transition:background .2s}
+.wdn{font-size:13px;font-weight:700}
+.num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:800;color:var(--ink);border:1.5px solid var(--line);font-variant-numeric:tabular-nums}
+.day.td .num{border-color:var(--sky);color:var(--sky)}
+.day.on{background:var(--grad);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--purple) 50%,transparent)}
+.day.on .num{background:var(--white);color:var(--purple);border-color:transparent}
+.dot{width:6px;height:6px;border-radius:50%;background:transparent}
+.dot.has{background:var(--lav)}.dot.all{background:var(--sky)}
+.day.on .dot.has{background:#fff}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:8px}
+.mgrid>span{font-size:13px;font-weight:800;color:var(--mut);padding:4px 0}
+.mday{height:48px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.mday.out{opacity:.35}.mday.td{color:var(--sky);box-shadow:inset 0 0 0 1.5px var(--sky)}
+.mday.on{background:var(--grad);color:#fff;box-shadow:none}.mday.on .dot.has{background:#fff}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:800;color:var(--lav);margin:0 0 6px -6px}
+.wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.wdays[hidden]{display:none}
+.wd{height:44px;border-radius:12px;font-weight:900;background:var(--indigo);color:var(--mut)}
+.wd[aria-pressed=true]{background:var(--purple);color:#fff}
+.rp{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-style:normal;font-size:12px;font-weight:800;color:var(--sky);vertical-align:2px;text-decoration:none}
+.rp .ic{width:13px;height:13px}
+.mvrow{display:flex;gap:8px}.mvrow .field{flex:1;color-scheme:dark}
+.ebtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sheet p .ic{width:16px;height:16px;vertical-align:-3px;color:var(--sky)}
+</style>
+<main id="view" aria-live="polite"></main>
+
+<style>
+.fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(22px + env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--purple) 60%,var(--lav)),var(--purple) 70%);color:#fff;display:grid;place-items:center;box-shadow:0 8px 26px color-mix(in srgb,var(--purple) 60%,transparent),0 0 0 3px color-mix(in srgb,var(--lav) 35%,transparent);z-index:20;transition:transform .2s}
+.fab:active{transform:scale(.93)}
+.fab .ic{width:36px;height:36px;stroke-width:2.6}
+.fab[hidden]{display:none}
+
+</style>
+<button class="fab" id="fab" data-act="fab" aria-label="Nova tarefa"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(5,8,30,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{width:min(560px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(var(--card),var(--bg) 70%);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .25s}
+.scrim.on .sheet{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 12px}
+.sheet h3{margin:0 0 12px;font-size:21px;font-weight:900;overflow-wrap:anywhere}
+.sheet p{margin:0 0 12px;color:var(--mut);font-size:15px}
+.field{width:100%;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;font-size:17px;font-weight:700;outline:none;resize:vertical}
+.field:focus{border-color:var(--acc)}
+.lbl{display:block;font-size:14px;font-weight:800;color:var(--mut);margin:14px 2px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;padding:0 14px 0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:800;border:2px solid transparent}
+.chip .ic{width:20px;height:20px}
+.c-g{background:color-mix(in srgb,var(--purple) 30%,var(--indigo));color:var(--lav)}
+.c-b{background:color-mix(in srgb,var(--sky) 22%,var(--indigo));color:var(--sky)}
+.c-v{background:var(--purple);color:var(--white)}
+.c-o{background:var(--lav);color:var(--navy)}
+.c-br{background:var(--indigo);color:var(--white)}
+.chip[aria-pressed=true]{border-color:currentColor}
+.btn{height:52px;padding:0 20px;border-radius:16px;font-weight:800;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--grad);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--purple) 45%,transparent);width:100%;margin-top:18px}
+.btn.out{border:2px solid var(--purple);color:var(--ink);background:color-mix(in srgb,var(--purple) 12%,transparent)}
+.menu{display:grid;gap:4px}
+.mi{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 12px;border-radius:14px;font-size:17px;font-weight:700;text-align:left;width:100%}
+.mi:active{background:var(--soft)}
+.mi .ic{color:var(--accd)}
+.mi.danger,.mi.danger .ic{color:#F3A6C4}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<style>
+/* temas claros: tudo sai de poucas cores por tema */
+[data-mode=light]{color-scheme:light;--white:var(--card);--navy:var(--ink);--soft:color-mix(in srgb,var(--purple) 16%,var(--card));
+ --grad:linear-gradient(90deg,var(--purple),color-mix(in srgb,var(--purple) 62%,#fff));--sh:0 4px 16px color-mix(in srgb,var(--ink) 12%,transparent)}
+[data-mode=light] body{background:radial-gradient(120% 50% at 50% 105%,color-mix(in srgb,var(--purple) 18%,var(--bg)),transparent 60%) fixed,linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 92%,var(--ink))) fixed;background-color:var(--bg)}
+[data-mode=light] .hero{box-shadow:0 0 0 2px var(--line),0 8px 24px color-mix(in srgb,var(--ink) 15%,transparent)}
+[data-mode=light] .curve{color:color-mix(in srgb,var(--purple) 40%,var(--line))}
+[data-mode=light] .chk{border-color:color-mix(in srgb,var(--ink) 35%,var(--card))}
+[data-mode=light] .chk[aria-checked=true]{background:linear-gradient(160deg,color-mix(in srgb,var(--sky) 65%,#fff),var(--sky));border-color:var(--sky);box-shadow:none}
+[data-mode=light] .fill{background:linear-gradient(90deg,var(--purple),color-mix(in srgb,var(--purple) 45%,#fff));box-shadow:none}
+[data-mode=light] .tagic,[data-mode=light] .lcard .ic.big,[data-mode=light] .mbtn .ic,[data-mode=light] .tbtn.sm,[data-mode=light] .back{color:var(--lav)}
+[data-mode=light] .prog .when,[data-mode=light] .rp,[data-mode=light] .sheet p .ic{color:var(--accd)}
+[data-mode=light] .tchip{background:var(--soft);color:var(--accd)}
+[data-mode=light] .day.td .num{border-color:var(--lav);color:var(--accd)}
+[data-mode=light] .mday.td{color:var(--accd);box-shadow:inset 0 0 0 1.5px var(--lav)}
+[data-mode=light] .dot.has{background:color-mix(in srgb,var(--lav) 70%,var(--card))}[data-mode=light] .dot.all{background:var(--purple)}
+[data-mode=light] .scene img,[data-mode=light] .empty img{filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--ink) 18%,transparent))}
+[data-mode=light] .fab{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--purple) 60%,#fff),var(--purple) 72%);box-shadow:0 8px 22px color-mix(in srgb,var(--purple) 45%,transparent),0 0 0 3px var(--soft)}
+[data-mode=light] .c-g{background:color-mix(in srgb,var(--purple) 18%,var(--card));color:var(--accd)}
+[data-mode=light] .c-b{background:color-mix(in srgb,var(--sky) 30%,var(--card));color:var(--accd)}
+[data-mode=light] .c-v{background:var(--purple);color:#fff}
+[data-mode=light] .c-o{background:color-mix(in srgb,var(--lav) 28%,var(--card));color:color-mix(in srgb,var(--lav) 45%,var(--ink))}
+[data-mode=light] .c-br{background:var(--indigo);color:var(--ink)}
+[data-mode=light] .wd{background:var(--indigo)}
+[data-mode=light] .mi.danger,[data-mode=light] .mi.danger .ic{color:#B5654A}
+[data-mode=light] .mvrow .field{color-scheme:light}
+[data-mode=light] .scrim{background:color-mix(in srgb,var(--ink) 38%,transparent)}
+[data-mode=light] .tab[aria-selected=true],[data-mode=light] .day.on,[data-mode=light] .btn.pri,[data-mode=light] .quick button{box-shadow:0 5px 14px color-mix(in srgb,var(--purple) 35%,transparent)}
+/* cores de cada tema */
+[data-skin=cafe]{--navy:#1E1612;--indigo:#3A2C24;--purple:#C0784A;--lav:#EBCBA9;--sky:#A9CF9F;--white:#FBF3EA}
+[data-skin=cafe] .hero{background-image:url(img/banner_cafe.jpg)}
+[data-skin=dia]{--bg:#F6F1E7;--card:#FFFCF6;--ink:#4A3D31;--mut:#8C7B69;--line:#E6DCCB;--track:#ECE4D6;--purple:#7C9D78;--accd:#4F7A4B;--sky:#93B78F;--lav:#A08467;--indigo:#EEE6D8}
+[data-skin=dia] .hero{background-image:url(img/banner_day.jpg)}
+[data-skin=algodao]{--bg:#FBF3F6;--card:#FFFBFD;--ink:#4B3A48;--mut:#8E7A8A;--line:#F0DCE5;--track:#F4E6EC;--purple:#C9799F;--accd:#9C4F75;--sky:#B7A1E0;--lav:#A98BC9;--indigo:#F5E9EF}
+[data-skin=algodao] .hero{background-image:url(img/banner_algodao.jpg)}
+[data-skin=brisa]{--bg:#F1F7F8;--card:#FBFEFE;--ink:#2E4450;--mut:#6C8590;--line:#D6E6EA;--track:#E2EDF0;--purple:#5B9FB4;--accd:#336F82;--sky:#86CDB3;--lav:#6E9FB0;--indigo:#E6F0F2}
+[data-skin=brisa] .hero{background-image:url(img/banner_brisa.jpg)}
+[data-skin=pessego]{--bg:#FDF5EF;--card:#FFFBF8;--ink:#4E3A30;--mut:#957A6B;--line:#F1DDD0;--track:#F5E7DD;--purple:#DB8A68;--accd:#A9573A;--sky:#EDC170;--lav:#C9896D;--indigo:#F8ECE3}
+[data-skin=pessego] .hero{background-image:url(img/banner_pessego.jpg)}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.theme{border-radius:18px;padding:10px;text-align:left;border:2px solid var(--line);background:var(--card)}
+.theme[aria-pressed=true]{border-color:var(--purple);box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 30%,transparent)}
+.theme .pv{height:64px;border-radius:12px;display:flex;align-items:flex-end;gap:5px;padding:8px;margin-bottom:8px}
+.theme .pv i{flex:1;height:14px;border-radius:6px}
+.theme b{display:block;font-size:16px}
+.theme small{color:var(--mut);font-size:13px}
+</style>
+<style>
+:root{--imp:#F58BA8}[data-mode=light]{--imp:#C4566B}[data-skin=cafe]{--imp:#F29E7A}[data-skin=dia]{--imp:#B8614A}
+.c-imp{background:color-mix(in srgb,var(--imp) 22%,var(--card));color:var(--imp)}
+[data-mode=light] .c-imp{color:color-mix(in srgb,var(--imp) 80%,var(--ink))}
+.item.imp{border-left:4px solid var(--imp);padding-left:11px}
+.item.imp .tagic{color:var(--imp)}
+.tm{display:inline-flex;align-items:center;gap:3px;margin-left:8px;padding:1px 8px 1px 6px;border-radius:99px;font-style:normal;font-size:13px;font-weight:900;color:var(--imp);background:color-mix(in srgb,var(--imp) 16%,transparent);vertical-align:2px;text-decoration:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tm .ic{width:14px;height:14px}
+.done .tm{opacity:.6}
+.impbox .lbl{display:flex;align-items:center;gap:6px}.impbox .lbl .ic{width:16px;height:16px;color:var(--imp)}
+.impbox[hidden]{display:none}
+.impbox input[type=time]{color-scheme:dark;max-width:200px}[data-mode=light] .impbox input[type=time]{color-scheme:light}
+.alarm{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);width:min(520px,calc(100% - 24px));z-index:70;
+ background:var(--card);border:2px solid var(--imp);border-radius:22px;padding:14px 14px 12px;box-shadow:0 14px 40px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.alarm.on{transform:translate(-50%,0)}
+.alarm .ah{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--imp);font-size:14px}
+.alarm .ah .ic{width:26px;height:26px;animation:ring 1s ease-in-out 3}
+@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(10deg)}80%{transform:rotate(-6deg)}}
+.alarm b{display:block;font-size:19px;margin:6px 0 2px;overflow-wrap:anywhere}
+.alarm small{color:var(--mut);font-size:15px}
+.alarm .ab{display:flex;gap:8px;margin-top:12px}.alarm .ab .btn{flex:1;height:46px;margin:0}
+</style>
+<div class="alarm" id="alarm" role="alertdialog" aria-live="assertive"></div>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<style>
+.toast{position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--indigo);border:1px solid var(--line);color:var(--ink);padding:10px 10px 10px 16px;border-radius:16px;display:flex;align-items:center;gap:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;width:max-content;max-width:calc(100% - 28px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast img{width:44px;height:40px;object-fit:contain}
+.toast button{height:40px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.16);font-weight:800}
+</style>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+.empty{text-align:center;padding:18px 10px 6px}
+.empty img{max-width:min(230px,70%);max-height:170px;margin-bottom:8px;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--purple) 55%,transparent))}
+.empty h3{margin:6px 0 2px;font-size:21px;font-weight:900}
+.empty p{margin:0 0 14px;color:var(--mut)}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 12px}
+.lhead h2{margin:0;font-size:21px;font-weight:900}
+.lcard{display:flex;align-items:center;gap:12px;padding:14px 6px 14px 14px;margin-bottom:10px;width:100%;text-align:left}
+.lcard .ic.big{width:40px;height:40px;color:var(--lav);stroke-width:1.6}
+.lcard .info{flex:1}
+.lcard b{display:block;font-size:18px;font-weight:800;overflow-wrap:anywhere}
+.lcard .meta{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin-top:6px}
+.lcard .track{height:8px}
+.lcard.act{border-color:var(--purple);border-width:2px}
+.pill{font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--accd);white-space:nowrap}
+.grp{margin:4px 2px 8px;font-size:15px;font-weight:900;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+.grp button{color:var(--accd);font-weight:800;font-size:14px;min-height:44px;padding:0 6px}
+.res{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:14px;min-height:56px}
+.res:active{background:var(--soft)}
+.res small{display:block;color:var(--mut);font-size:13px}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const PAW='<g class="f"><circle cx="5.6" cy="10.6" r="1.9"/><circle cx="9.3" cy="6.6" r="2"/><circle cx="14.7" cy="6.6" r="2"/><circle cx="18.4" cy="10.6" r="1.9"/><path d="M12 11.6c-3 0-5.6 3.2-5.6 5.4 0 1.6 1.3 2.4 2.9 2.2 1-.1 1.8-.7 2.7-.7s1.7.6 2.7.7c1.6.2 2.9-.6 2.9-2.2 0-2.2-2.6-5.4-5.6-5.4z"/></g>';
+const I={
+ paw:PAW,
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ checkc:'<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.6"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><g transform="translate(7.2 11.6) scale(.4)">'+PAW+'</g>',
+ home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5h4v5"/>',
+ cart:'<path d="M3 4h2.5l2.2 11h10.6L20.5 7H6.4"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+ work:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12.5h18"/>',
+ book:'<path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5zM20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/>',
+ heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+ star:'<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+ clip:'<rect x="4" y="4" width="16" height="18" rx="3"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><g transform="translate(7.2 9.2) scale(.4)">'+PAW+'</g>',
+ layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5"/>',
+ calt:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><g transform="translate(7.2 11.6) scale(.4)">'+PAW+'</g>',
+ dots:'<g class="f"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+ up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+ copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/>',
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+ broom:'<path d="M14 3 9.5 11M5 12h9l1 9H4z"/><path d="M8 16v5M11 16v5"/>',
+ cloud:'<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/>',
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>'
+};
+const ic=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const TAGS={geral:['Geral','checkc','g'],importante:['Importante','flag','imp'],casa:['Casa','home','g'],compras:['Compras','cart','o'],trabalho:['Trabalho','work','b'],estudos:['Estudos','book','v'],pets:['Pets','paw','g'],saude:['Saúde','heart','o'],lazer:['Lazer','star','br'],agenda:['Agenda','cal','b']};
+const tg=k=>TAGS[k]||TAGS.geral;
+document.querySelector('.divider svg').innerHTML=I.paw;
+document.querySelector('[data-tab=hoje]').innerHTML=ic('calt')+'Hoje';
+document.querySelector('[data-tab=listas]').innerHTML=ic('layers')+'Listas';
+document.querySelector('[data-tab=feitas]').innerHTML=ic('checkc')+'Concluídas';
+Object.assign(I,{
+ flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+ chevl:'<path d="M15 5l-7 7 7 7"/>',chevr:'<path d="M9 5l7 7-7 7"/>',
+ rep:'<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/>',
+ move:'<rect x="3" y="5" width="13" height="15" rx="2.5"/><path d="M7 3v4M12 3v4M3 10h13M14 15h7M18 12l3 3-3 3"/>'
+});
+
+/* ---------- datas ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const today=()=>key(new Date());
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const WDL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const longDate=k=>{const d=parse(k);return `${WDL[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}`};
+function dayLabel(k){const n=new Date();if(k===key(n))return'Hoje';if(k===key(addD(n,1)))return'Amanhã';if(k===key(addD(n,-1)))return'Ontem';const d=parse(k);return `${WD[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()].slice(0,3)}`}
+const daysTxt=ds=>{const s=[...ds].sort().join('');return s==='0123456'?'Todo dia':s==='12345'?'Dias úteis':s==='06'?'Fins de semana':ds.length===1?'Toda '+WDL[ds[0]]:ds.slice().sort().map(i=>WD[i]).join(', ')};
+
+/* ---------- estado e armazenamento ---------- */
+const LS='checklistVet.v1';
+let S={lists:{}}, tab='hoje', sel=today(), openList=null, col=null, firstSnap=true;
+const dirty=new Set(), timers={}, writing={};
+try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.lists)S={lists:d.lists}}catch(e){}
+try{const t=localStorage.getItem(LS+'.tab');if(t)tab=t}catch(e){}
+const cache=()=>{try{const o={};for(const[k,l]of Object.entries(S.lists))if(!(l.temp&&!l.items.length))o[k]=l;localStorage.setItem(LS,JSON.stringify({lists:o}))}catch(e){}};
+const regular=()=>Object.values(S.lists).filter(l=>!l.kind&&!(l.temp&&!l.items.length)).sort((a,b)=>a.created-b.created);
+const did=k=>'d'+k;
+function getDay(k){let l=S.lists[did(k)];if(!l){l={id:did(k),kind:'day',date:k,name:k,created:Date.now(),items:[],temp:true};S.lists[l.id]=l}return l}
+function rout(){let r=S.lists.routines;if(!r){r={id:'routines',kind:'routines',name:'Rotinas',created:0,items:[],temp:true};S.lists.routines=r}return r}
+const IF=['id','t','d','tag','at','rid','skip','days','start','end','time','alerts'];
+const cleanItem=i=>{const o={};for(const f of IF)if(i[f]!==undefined&&i[f]!==null)o[f]=i[f];o.t=String(o.t??'');o.d=!!o.d;return o};
+const clean=l=>{const o={id:l.id,name:l.name,created:l.created,items:l.items.map(cleanItem)};if(l.kind)o.kind=l.kind;if(l.date)o.date=l.date;return o};
+function parseItem(i){const o={id:String(i.id),t:String(i.t??''),d:!!i.d,tag:String(i.tag||'geral'),at:i.at||null};
+  if(i.rid)o.rid=String(i.rid);if(i.skip)o.skip=true;if(Array.isArray(i.days))o.days=i.days.map(Number).filter(n=>n>=0&&n<7);
+  if(i.start)o.start=String(i.start);if(i.end)o.end=String(i.end);
+  if(/^\d\d:\d\d$/.test(i.time||''))o.time=i.time;if(Array.isArray(i.alerts))o.alerts=i.alerts.map(Number).filter(n=>n===30||n===60);return o}
+function save(id){const l=S.lists[id];if(l)delete l.temp;cache();if(typeof nativeSoon==='function')nativeSoon();if(!col)return;dirty.add(id);clearTimeout(timers[id]);timers[id]=setTimeout(()=>flush(id),450)}
+async function flush(id,retry){
+  if(writing[id]){timers[id]=setTimeout(()=>flush(id),300);return}
+  const l=S.lists[id],sent=l?JSON.stringify(clean(l)):'x';writing[id]=true;
+  try{ if(l)await col.doc(id).set(clean(l)); else await col.doc(id).delete();
+    const now=S.lists[id];if((now?JSON.stringify(clean(now)):'x')===sent){dirty.delete(id);if(now)now.synced=true;cache()}
+  }catch(e){
+    if(e&&e.code==='unavailable'&&!retry){writing[id]=false;setTimeout(()=>flush(id,true),600+Math.random()*900);return}
+    if(e&&e.code==='quota_exceeded')toast('Espaço de armazenamento cheio. Apague listas antigas.');
+    else toast('Sem conexão com a conta — salvo neste aparelho.');
+  }finally{writing[id]=false}
+}
+function onRemote(snap){
+  const ids=new Set();
+  snap.docs.forEach(d=>{ids.add(d.id);if(d.id==='prefs'){const x=d.data();if(x&&x.theme&&x.theme!==skin&&!snap.metadata.hasPendingWrites)applySkin(String(x.theme));return}if(dirty.has(d.id))return;const x=d.data();if(!x||!Array.isArray(x.items))return;
+    const l={id:d.id,name:String(x.name||'Lista'),created:+x.created||0,items:x.items.map(parseItem),synced:true};
+    if(x.kind==='day'||x.kind==='routines')l.kind=x.kind;if(x.date)l.date=String(x.date);S.lists[d.id]=l});
+  if(!snap.metadata.fromCache){
+    for(const l of Object.values(S.lists)){if(ids.has(l.id)||dirty.has(l.id))continue;
+      if(l.temp){if(!l.items.length)continue}
+      if(firstSnap&&!l.synced)save(l.id);else if(l.synced)delete S.lists[l.id]}
+    firstSnap=false;clearTimeout(loadT);
+  }
+  cache();render();
+}
+let loadT;
+(async()=>{
+  try{
+    const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+    const id=user&&await user.id();
+    if(!db||!id)return;
+    col=db.doc('data/users/'+id+'/app/main').collection('lists');
+    loadT=setTimeout(()=>{if(firstSnap)toast('Conta fora de alcance agora — usando o que está salvo aqui.')},10000);
+    col.onSnapshot(onRemote,e=>{clearTimeout(loadT);col=null;if(e&&e.code!=='revoked')toast('Sincronização pausada — salvo neste aparelho.')});
+  }catch(e){col=null}
+})();
+
+/* ---------- temas ---------- */
+const THEMES={
+ noite:{n:'Pet Noturno',d:'Azul-marinho e roxo',meta:'#111B45',pv:'linear-gradient(160deg,#29366F,#111B45)',sw:['#8054D8','#C8B5F2','#70C8F5']},
+ dia:{n:'Pet Diurno',d:'Sálvia, latte e off-white',light:1,meta:'#F6F1E7',pv:'linear-gradient(160deg,#FFFCF6,#EFE7D9)',sw:['#7C9D78','#C2A584','#E1EADB']},
+ cafe:{n:'Café Noturno',d:'Chocolate, caramelo e pistache',meta:'#1E1612',pv:'linear-gradient(160deg,#3A2C24,#1E1612)',sw:['#C0784A','#EBCBA9','#A9CF9F']},
+ algodao:{n:'Algodão-doce',d:'Rosa e lilás pastel',light:1,meta:'#FBF3F6',pv:'linear-gradient(160deg,#FFFBFD,#F4E3EB)',sw:['#C9799F','#B7A1E0','#F0DCE5']},
+ brisa:{n:'Brisa do Mar',d:'Azul-céu e menta',light:1,meta:'#F1F7F8',pv:'linear-gradient(160deg,#FBFEFE,#DFECEF)',sw:['#5B9FB4','#86CDB3','#D6E6EA']},
+ pessego:{n:'Pêssego',d:'Pêssego, coral e mel',light:1,meta:'#FDF5EF',pv:'linear-gradient(160deg,#FFFBF8,#F6E4D7)',sw:['#DB8A68','#EDC170','#F1DDD0']}};
+let skin=(()=>{try{return localStorage.getItem(LS+'.skin')||'noite'}catch(e){return'noite'}})();
+function applySkin(k,persist){if(!THEMES[k])return;skin=k;const h=document.documentElement;if(k==='noite')delete h.dataset.skin;else h.dataset.skin=k;if(THEMES[k].light)h.dataset.mode='light';else delete h.dataset.mode;
+  document.querySelector('meta[name=theme-color]').content=THEMES[k].meta;try{localStorage.setItem(LS+'.skin',k)}catch(e){}
+  if(persist&&col)col.doc('prefs').set({kind:'prefs',theme:k}).catch(()=>{})}
+applySkin(skin);
+
+/* ---------- dias e rotinas ---------- */
+const matches=(r,k)=>k>=(r.start||'0')&&(!r.end||k<r.end)&&(r.days||[]).includes(parse(k).getDay());
+function dayItems(k){const day=S.lists[did(k)],real=day?day.items:[],out=[],used=new Set();
+  for(const r of (S.lists.routines?S.lists.routines.items:[])){if(!matches(r,k))continue;
+    const m=real.find(i=>i.rid===r.id);if(m){used.add(m);if(!m.skip)out.push(m)}else out.push({id:'v'+r.id,rid:r.id,t:r.t,tag:r.tag,time:r.time,alerts:r.alerts,d:false,v:true})}
+  for(const i of real)if(!used.has(i)&&!i.skip)out.push(i);
+  return out.map((x,n)=>[x,n]).sort((a,b)=>impKey(a[0])-impKey(b[0])||a[1]-b[1]).map(x=>x[0])}
+const impKey=i=>i.tag==='importante'&&i.time?(+i.time.slice(0,2))*60+(+i.time.slice(3)):1e5;
+function ctx(){
+  if(tab==='listas'&&openList&&S.lists[openList])return{l:S.lists[openList],items:S.lists[openList].items,title:S.lists[openList].name,day:false};
+  return{l:getDay(sel),items:dayItems(sel),title:dayLabel(sel),day:true}}
+const stats=items=>{const n=items.length,d=items.filter(i=>i.d).length;return{n,d,p:n?Math.round(d/n*100):0}};
+function materialize(v){const day=getDay(sel);const r=rout().items.find(x=>x.id===v.rid);const m={id:nid('i'),rid:v.rid,t:r?r.t:v.t,tag:r?r.tag:v.tag,d:false};if(r&&r.time){m.time=r.time;m.alerts=r.alerts||[]}day.items.push(m);return[day,m]}
+
+/* ---------- utilidades de UI ---------- */
+let tT,undoFn=null;
+function toast(msg,undo,img){const t=$('#toast');undoFn=undo||null;
+  t.innerHTML=(img?`<img src="img/${img}" alt="">`:'')+`<span>${esc(msg)}</span>`+(undo?`<button data-act="undo">Desfazer</button>`:'');
+  t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),undo?5000:2600)}
+const snapshot=id=>{const l=S.lists[id];return l?JSON.parse(JSON.stringify(l)):null};
+function restore(id,copy){S.lists[id]=copy;save(id);render()}
+function sheet(html,mount){const s=$('#sheet');s.innerHTML='<div class="grab"></div>'+html;$('#scrim').classList.add('on');mount&&mount(s);
+  setTimeout(()=>{const f=s.querySelector('[autofocus]');f&&f.focus()},180)}
+function close(){$('#scrim').classList.remove('on')}
+const chips=sel=>`<div class="chips">${Object.entries(TAGS).map(([k,[n,i,c]])=>`<button type="button" class="chip c-${c}" data-tag="${k}" aria-pressed="${k===sel}">${ic(i)}${n}</button>`).join('')}</div>`;
+function pickChips(s){s.querySelectorAll('.chip[data-tag]').forEach(b=>b.onclick=()=>{s.querySelectorAll('.chip[data-tag]').forEach(x=>x.setAttribute('aria-pressed',x===b));const ib=s.querySelector('.impbox');if(ib)ib.hidden=b.dataset.tag!=='importante'})}
+const impBlock=(tag,time,alerts)=>`<div class="impbox" ${tag==='importante'?'':'hidden'}><span class="lbl">${ic('clock')}Horário</span><input type="time" class="field" id="itime" value="${esc(time||'')}">
+  <span class="lbl">${ic('bell')}Avisar antes</span><div class="chips">${[[60,'1 hora antes'],[30,'30 min antes']].map(([m,n])=>`<button type="button" class="chip c-imp" data-al="${m}" aria-pressed="${(alerts||[]).includes(m)}">${ic('bell')}${n}</button>`).join('')}</div>
+  <p class="note" id="nhint"></p></div>`;
+function impWire(s){s.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');notifHint(s)});notifHint(s)}
+function impRead(s){if(selTag(s)!=='importante')return{};const t=s.querySelector('#itime').value,al=[...s.querySelectorAll('[data-al][aria-pressed=true]')].map(b=>+b.dataset.al);
+  return /^\d\d:\d\d$/.test(t)?{time:t,alerts:al}:{alerts:[]}}
+function applyImp(o,x){delete o.time;delete o.alerts;if(o.tag==='importante'){if(x.time)o.time=x.time;if(x.time&&x.alerts&&x.alerts.length)o.alerts=x.alerts}}
+const selTag=s=>s.querySelector('.chip[data-tag][aria-pressed=true]')?.dataset.tag||'geral';
+function dayPick(s,init){const box=s.querySelector('.wdays');const set=new Set(init);
+  box.innerHTML=WD.map((w,i)=>`<button type="button" class="wd" data-w="${i}" aria-pressed="${set.has(i)}">${w[0]}</button>`).join('');
+  box.querySelectorAll('.wd').forEach(b=>b.onclick=()=>{const w=+b.dataset.w;set.has(w)?set.delete(w):set.add(w);b.setAttribute('aria-pressed',set.has(w))});
+  return()=>[...set].sort()}
+
+/* ---------- telas ---------- */
+function itemRow(i){const [n,k]=tg(i.tag);return `<li class="item${i.d?' done':''}${i.tag==='importante'?' imp':''}" data-id="${esc(i.id)}">
+  <button class="chk" role="checkbox" aria-checked="${i.d}" data-act="toggle" aria-label="Marcar ${esc(i.t)}">${ic('check')}</button>
+  <span class="tagic" title="${n}">${ic(k)}</span>
+  <span class="txt">${esc(i.t)}${i.rid?`<em class="rp">${ic('rep')}repete</em>`:''}${i.tag==='importante'&&i.time?`<em class="tm">${ic('clock')}${esc(i.time)}${i.alerts&&i.alerts.length?ic('bell'):''}</em>`:''}</span>
+  <button class="more" data-act="imenu" aria-label="Opções do item">${ic('dots')}</button></li>`}
+function weekStrip(){const sd=parse(sel),st=addD(sd,-sd.getDay()),t=today();let h='';
+  for(let i=0;i<7;i++){const d=addD(st,i),k=key(d),it=dayItems(k),s=stats(it);
+    h+=`<button class="day${k===sel?' on':''}${k===t?' td':''}" data-act="pick" data-k="${k}" aria-label="${esc(longDate(k))}${s.n?', '+s.n+' tarefas':''}" aria-pressed="${k===sel}"><span class="wdn">${WD[i]}</span><span class="num">${d.getDate()}</span><i class="dot${s.n?(s.d===s.n?' all':' has'):''}"></i></button>`}
+  const m1=MES[st.getMonth()],m2=MES[addD(st,6).getMonth()];
+  return `<section class="cal"><div class="calh"><button class="mbtn" data-act="month">${ic('calt')}<span>${m1===m2?m1:m1.slice(0,3)+' – '+m2.slice(0,3)} ${addD(st,6).getFullYear()}</span></button>
+   <div class="nav">${sel!==t?`<button class="tchip" data-act="today">Hoje</button>`:''}<button class="tbtn sm" data-act="wk" data-n="-7" aria-label="Semana anterior">${ic('chevl')}</button><button class="tbtn sm" data-act="wk" data-n="7" aria-label="Próxima semana">${ic('chevr')}</button></div></div>
+   <div class="week" id="week">${h}</div></section>`}
+function checklist(c){const s=stats(c.items),l=c.l;
+  return `<section class="card prog">${ic(c.day?'calt':'clip')}<h2>${esc(c.title)}</h2>
+   <button class="more" data-act="lmenu" aria-label="Opções">${ic('dots')}</button>
+   ${c.day?`<span class="when">${esc(longDate(sel))}</span>`:''}<span class="sub">${s.d} de ${s.n} concluída${s.n===1?'':'s'}</span>
+   <svg class="ghostpaw ic" viewBox="0 0 24 24" aria-hidden="true">${I.paw}</svg>
+   <div class="bar"><div class="track"><div class="fill" style="width:${s.p}%"></div></div><span class="pct">${s.p}%</span></div></section>
+  ${c.items.length?`<ul class="items">${c.items.map(itemRow).join('')}</ul>`:(c.day?`<div class="empty"><img src="img/parrot.png" alt=""><h3>Nenhuma tarefa neste dia</h3><p>Toque em + para planejar ${sel===today()?'o seu dia':'este dia'}.</p>
+    <div class="ebtns">${regular().length?`<button class="btn out" data-act="fromlist">${ic('layers')}Trazer de uma lista</button>`:''}<button class="btn out" data-act="sample">${ic('paw')}Usar exemplo</button></div></div>`
+   :`<div class="empty"><img src="img/turtle.png" alt=""><h3>Lista vazia</h3><p>Adicione os itens abaixo.</p></div>`)}
+  <form class="quick">${ic('plus')}<input id="qin" placeholder="Adicionar ${c.day?'tarefa':'item'}…" enterkeyhint="done" autocomplete="off" aria-label="Novo item"><button>Adicionar</button></form>
+  <div class="scene" aria-hidden="true"><img src="img/cat.png" alt=""><img src="img/dog.png" alt=""></div>`}
+function vListas(){
+  if(openList&&S.lists[openList])return `<button class="back" data-act="back">${ic('chevl')}Listas</button>`+checklist(ctx());
+  const ls=regular(),rs=S.lists.routines?S.lists.routines.items:[];
+  return `<div class="lhead"><h2>Suas listas</h2><button class="btn out" data-act="newlist">${ic('plus')}Nova lista</button></div>
+  ${ls.length?ls.map(l=>{const s=stats(l.items);return `<div class="card lcard" role="button" tabindex="0" data-act="open" data-l="${esc(l.id)}">${ic('clip','big')}
+   <div class="info"><b>${esc(l.name)}</b><div class="meta"><span>${s.d}/${s.n}</span><div class="track"><div class="fill" style="width:${s.p}%"></div></div></div></div>
+   <button class="more" data-act="lmenu" data-l="${esc(l.id)}" aria-label="Opções da lista">${ic('dots')}</button></div>`}).join('')
+  :`<div class="empty"><img src="img/turtle.png" alt=""><h3>Nenhuma lista ainda</h3><p>Listas são modelos que você pode trazer para qualquer dia: mercado, viagem, faxina…</p></div>`}
+  ${rs.length?`<div class="lhead" style="margin-top:22px"><h2>Tarefas que se repetem</h2></div>${rs.map(r=>`<button class="card lcard" data-act="redit" data-r="${esc(r.id)}">${ic('rep','big')}<div class="info"><b>${esc(r.t)}</b><div class="meta"><span>${esc(daysTxt(r.days||[]))}${r.end?' · até '+esc(dayLabel(key(addD(parse(r.end),-1)))):''}</span></div></div></button>`).join('')}`:''}`}
+function vFeitas(){
+  const gs=[];for(const l of Object.values(S.lists)){if(l.kind==='routines')continue;const its=l.items.filter(i=>i.d&&!i.skip);if(its.length)gs.push([l,its])}
+  gs.sort((a,b)=>(b[0].date||'')<(a[0].date||'')?-1:1);
+  if(!gs.length)return `<div class="empty"><img src="img/empty_done.png" alt=""><h3>Nada concluído ainda</h3><p>As tarefas marcadas aparecem aqui.</p></div>`;
+  return gs.map(([l,its])=>`<div class="grp"><span>${l.kind==='day'?esc(dayLabel(l.date))+' · '+esc(longDate(l.date).split(',')[1]):esc(l.name)}</span><button data-act="clear" data-l="${esc(l.id)}">Limpar</button></div>
+   <ul class="items" style="margin:0 0 18px">${its.map(itemRow).join('')}</ul>`).join('')}
+function render(){
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  $('#view').innerHTML=tab==='hoje'?weekStrip()+checklist(ctx()):tab==='listas'?vListas():vFeitas();
+  const f=$('#fab'),inList=tab==='listas'&&openList;f.hidden=tab==='feitas'||((tab==='hoje'||inList)&&!ctx().items.length);
+  f.setAttribute('aria-label',tab==='listas'&&!openList?'Nova lista':'Nova tarefa');
+  const w=$('#week');if(w){let x0=null;w.ontouchstart=e=>{x0=e.touches[0].clientX};w.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)go(dx<0?7:-7)}}
+}
+function go(n){sel=key(addD(parse(sel),n));render()}
+function findItem(el){const li=el.closest('.item');if(!li)return[];const id=li.dataset.id;
+  if(tab!=='feitas'){const c=ctx(),i=c.items.find(x=>x.id===id);if(i){if(i.v)return[null,i];return[c.day?getDay(sel):c.l,i]}}
+  for(const l of Object.values(S.lists)){const i=l.items.find(x=>x.id===id);if(i)return[l,i]}return[]}
+
+/* ---------- ações ---------- */
+function addItems(l,text,tag,x){const lines=text.split('\n').map(s=>s.trim()).filter(Boolean);
+  lines.forEach(t=>{const o={id:nid('i'),t:t.slice(0,300),d:false,tag:tag||'geral'};if(x)applyImp(o,x);l.items.push(o)});if(lines.length){save(l.id);render()}return lines.length}
+function toggle(btn){let[l,i]=findItem(btn);if(!i)return;const before=stats(ctx().items).p;
+  if(i.v)[l,i]=materialize(i);
+  i.d=!i.d;i.at=i.d?Date.now():null;save(l.id);
+  if(tab==='feitas'){render();return}
+  const li=btn.closest('.item');li.dataset.id=i.id;btn.setAttribute('aria-checked',i.d);btn.classList.add('pop');li.classList.toggle('done',i.d);
+  const s=stats(ctx().items);$('.prog .fill').style.width=s.p+'%';$('.pct').textContent=s.p+'%';
+  const sub=$('.prog .sub');sub.textContent=sub.textContent.replace(/\d+ de \d+ concluídas?/,`${s.d} de ${s.n} concluída${s.n===1?'':'s'}`);
+  if(tab==='hoje'){const dot=document.querySelector(`.day[data-k="${sel}"] .dot`);if(dot)dot.className='dot'+(s.n?(s.d===s.n?' all':' has'):'')}
+  if(s.p===100&&before<100)toast('Tudo em dia! Suas tarefas foram concluídas.',null,'empty_done.png')}
+function itemMenu(btn){const[l0,i0]=findItem(btn);if(!i0)return;
+  if(i0.rid)return routineItemMenu(i0);
+  const l=l0,i=i0,idx=l.items.indexOf(i),isDay=l.kind==='day';
+  sheet(`<h3>${esc(i.t)}</h3><textarea class="field" id="et" rows="2" maxlength="300">${esc(i.t)}</textarea>
+   <span class="lbl">Etiqueta</span>${chips(i.tag||'geral')}${impBlock(i.tag,i.time,i.alerts)}
+   <div class="row2"><button class="btn out" id="mu" ${idx?'':'disabled style="opacity:.4"'}>${ic('up')}Subir</button><button class="btn out" id="md" ${idx<l.items.length-1?'':'disabled style="opacity:.4"'}>${ic('down')}Descer</button></div>
+   ${isDay?`<span class="lbl">Mudar de dia</span><div class="mvrow"><input type="date" class="field" id="mvd" value="${esc(l.date)}"><button class="btn out" id="mvgo">${ic('move')}Mover</button></div>`:''}
+   <div class="menu" style="margin-top:10px"><button class="mi" id="mdup">${ic('copy')}Duplicar item</button><button class="mi danger" id="mdel">${ic('trash')}Excluir item</button></div>
+   <button class="btn pri" id="msave">Salvar</button>`,s=>{
+    pickChips(s);impWire(s);
+    const mv=d=>{const k=l.items.indexOf(i),j=k+d;if(j<0||j>=l.items.length)return;l.items.splice(k,1);l.items.splice(j,0,i);save(l.id);render();close()};
+    s.querySelector('#mu').onclick=()=>mv(-1);s.querySelector('#md').onclick=()=>mv(1);
+    if(isDay)s.querySelector('#mvgo').onclick=()=>{const k=s.querySelector('#mvd').value;if(!/^\d{4}-\d\d-\d\d$/.test(k)||k===l.date)return;
+      l.items=l.items.filter(x=>x!==i);const t=getDay(k);t.items.push(i);save(l.id);save(t.id);render();close();toast('Movida para '+dayLabel(k).toLowerCase())};
+    s.querySelector('#mdup').onclick=()=>{l.items.splice(l.items.indexOf(i)+1,0,{...i,id:nid('i'),d:false,at:null});save(l.id);render();close()};
+    s.querySelector('#mdel').onclick=()=>{const c=snapshot(l.id);l.items=l.items.filter(x=>x!==i);save(l.id);render();close();toast('Item excluído',()=>restore(l.id,c))};
+    s.querySelector('#msave').onclick=()=>{const t=s.querySelector('#et').value.trim();if(t)i.t=t;i.tag=selTag(s);applyImp(i,impRead(s));save(l.id);render();close();askNotif()};
+  })}
+function routineItemMenu(i){const R=rout(),r=R.items.find(x=>x.id===i.rid);
+  if(!r){const day=getDay(sel);sheet(`<h3>${esc(i.t)}</h3><div class="menu"><button class="mi danger" id="x">${ic('trash')}Excluir deste dia</button></div>`,s=>s.querySelector('#x').onclick=()=>{day.items=day.items.filter(x=>x!==i);save(day.id);render();close()});return}
+  sheet(`<h3>${esc(r.t)}</h3><p>${ic('rep')} ${esc(daysTxt(r.days))}. Mudanças no texto valem para todos os dias.</p>
+   <div class="menu"><button class="mi" id="red">${ic('edit')}Editar tarefa e repetição</button>
+   <button class="mi" id="skip">${ic('chevr')}Pular só ${sel===today()?'hoje':'neste dia'}</button>
+   <button class="mi danger" id="stop">${ic('trash')}Parar de repetir a partir ${sel===today()?'de hoje':'deste dia'}</button></div>`,s=>{
+    s.querySelector('#red').onclick=()=>routineSheet(r);
+    s.querySelector('#skip').onclick=()=>{const day=getDay(sel),c=snapshot(day.id);const m=day.items.find(x=>x.rid===r.id);if(m)m.skip=true;else day.items.push({id:nid('i'),rid:r.id,t:r.t,tag:r.tag,d:false,skip:true});save(day.id);render();close();toast('Pulada neste dia',()=>restore(day.id,c))};
+    s.querySelector('#stop').onclick=()=>{const c=snapshot(R.id);if(sel<=r.start)R.items=R.items.filter(x=>x!==r);else r.end=sel;save(R.id);render();close();toast('Não se repete mais',()=>restore(R.id,c))};
+  })}
+function routineSheet(r){const R=rout();
+  sheet(`<h3>Tarefa que se repete</h3><textarea class="field" id="rt" rows="2" maxlength="300">${esc(r.t)}</textarea>
+   <span class="lbl">Etiqueta</span>${chips(r.tag||'geral')}${impBlock(r.tag,r.time,r.alerts)}<span class="lbl">Repetir nos dias</span><div class="wdays"></div>
+   <div class="menu" style="margin-top:10px"><button class="mi danger" id="rdel">${ic('trash')}Excluir de todos os dias</button></div>
+   <button class="btn pri" id="rsave">Salvar</button>`,s=>{
+    pickChips(s);impWire(s);const days=dayPick(s,r.days||[]);
+    s.querySelector('#rsave').onclick=()=>{const t=s.querySelector('#rt').value.trim(),d=days();if(!d.length){toast('Escolha pelo menos um dia');return}
+      if(t)r.t=t;r.tag=selTag(s);r.days=d;applyImp(r,impRead(s));
+      for(const l of Object.values(S.lists))if(l.kind==='day')for(const m of l.items)if(m.rid===r.id&&!m.d){m.t=r.t;m.tag=r.tag;applyImp(m,r);save(l.id)}
+      save(R.id);render();close();askNotif()};
+    s.querySelector('#rdel').onclick=()=>{const c=snapshot(R.id);R.items=R.items.filter(x=>x!==r);save(R.id);render();close();toast('Tarefa repetida excluída',()=>restore(R.id,c))};
+  })}
+function listMenu(l,isDay){let arm=false;
+  if(isDay){const items=dayItems(sel);
+    return sheet(`<h3>${esc(longDate(sel))}</h3><div class="menu">
+     <button class="mi" id="lun">${ic('undo')}Desmarcar todas</button>
+     <button class="mi" id="lcl">${ic('broom')}Limpar concluídas</button>
+     <button class="mi" id="lcp">${ic('move')}Copiar pendentes para o dia seguinte</button>
+     ${regular().length?`<button class="mi" id="lfr">${ic('layers')}Trazer itens de uma lista</button>`:''}</div>`,s=>{
+      s.querySelector('#lun').onclick=()=>{const c=snapshot(l.id);l.items.forEach(i=>{i.d=false;i.at=null});save(l.id);render();close();toast('Tarefas desmarcadas',()=>restore(l.id,c))};
+      s.querySelector('#lcl').onclick=()=>clearDone(l);
+      s.querySelector('#lcp').onclick=()=>{const k=key(addD(parse(sel),1)),t=getDay(k);let n=0;for(const i of items)if(!i.d&&!i.rid){t.items.push({id:nid('i'),t:i.t,tag:i.tag,d:false});n++}
+        if(n){save(t.id);render()}close();toast(n?`${n} copiada${n>1?'s':''} para ${dayLabel(k).toLowerCase()}`:'Nenhuma pendente para copiar')};
+      const fr=s.querySelector('#lfr');if(fr)fr.onclick=fromListSheet})}
+  sheet(`<h3>${esc(l.name)}</h3><span class="lbl" style="margin-top:0">Nome da lista</span><input class="field" id="ln" maxlength="80" value="${esc(l.name)}">
+   <button class="btn pri" id="lsave" style="margin-top:10px">Salvar nome</button>
+   <div class="menu" style="margin-top:12px">
+    <button class="mi" id="lday">${ic('calt')}Adicionar ao dia ${esc(dayLabel(sel).toLowerCase())}</button>
+    <button class="mi" id="lun">${ic('undo')}Desmarcar todos os itens</button>
+    <button class="mi" id="lcl">${ic('broom')}Limpar itens concluídos</button>
+    <button class="mi" id="ldup">${ic('copy')}Duplicar lista</button>
+    <button class="mi danger" id="ldel">${ic('trash')}Excluir lista</button></div>`,s=>{
+    s.querySelector('#lsave').onclick=()=>{const n=s.querySelector('#ln').value.trim();if(n){l.name=n;save(l.id);render()}close()};
+    s.querySelector('#lday').onclick=()=>copyToDay(l);
+    s.querySelector('#lun').onclick=()=>{const c=snapshot(l.id);l.items.forEach(i=>{i.d=false;i.at=null});save(l.id);render();close();toast('Itens desmarcados',()=>restore(l.id,c))};
+    s.querySelector('#lcl').onclick=()=>clearDone(l);
+    s.querySelector('#ldup').onclick=()=>{const n={id:nid('l'),name:l.name+' (cópia)',created:Date.now(),items:l.items.map(i=>({id:nid('i'),t:i.t,tag:i.tag,d:false}))};S.lists[n.id]=n;openList=n.id;tab='listas';save(n.id);render();close();toast('Lista duplicada')};
+    s.querySelector('#ldel').onclick=e=>{if(!arm){arm=true;e.currentTarget.lastChild.textContent=' Toque de novo para excluir';return}
+      const c=snapshot(l.id);delete S.lists[l.id];if(openList===l.id)openList=null;save(l.id);render();close();
+      toast('Lista excluída',()=>{S.lists[c.id]=c;save(c.id);render()})};
+  })}
+function copyToDay(l){const d=getDay(sel);l.items.forEach(i=>d.items.push({id:nid('i'),t:i.t,tag:i.tag,d:false}));if(l.items.length)save(d.id);
+  close();tab='hoje';openList=null;render();toast(`${l.items.length} ite${l.items.length===1?'m':'ns'} em ${dayLabel(sel).toLowerCase()}`)}
+function fromListSheet(){sheet(`<h3>Trazer de uma lista</h3><p>Os itens entram em ${esc(longDate(sel))}.</p><div class="menu">${regular().map(l=>`<button class="mi" data-l="${esc(l.id)}">${ic('clip')}${esc(l.name)} <span class="pill">${l.items.length}</span></button>`).join('')}</div>`,
+  s=>s.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>copyToDay(S.lists[b.dataset.l])))}
+function clearDone(l){const c=snapshot(l.id),n=l.items.filter(i=>i.d).length;if(!n){close();toast('Nenhum item concluído');return}
+  l.items=l.items.filter(i=>!i.d||(i.rid&&(i.skip=true)));save(l.id);render();close();toast(n+' concluída'+(n>1?'s':'')+' removida'+(n>1?'s':''),()=>restore(l.id,c))}
+function addSheet(){const c=ctx();
+  sheet(`<h3>${c.day?'Nova tarefa':'Novo item'}</h3><p>${c.day?'Para '+esc(longDate(sel)):'Em “'+esc(c.l.name)+'”'}. Um item por linha adiciona vários de uma vez.</p>
+   <textarea class="field" id="nt" rows="3" placeholder="Ex.: Comprar ração" autofocus></textarea>
+   <span class="lbl">Etiqueta</span>${chips('geral')}${impBlock('geral','',[60,30])}
+   ${c.day?`<span class="lbl">Repetir</span><div class="chips" id="rp">${[['n','Não repetir'],['all','Todo dia'],['wk','Dias úteis'],['one','Toda '+WDL[parse(sel).getDay()]],['cus','Escolher dias']].map(([k,n],j)=>`<button type="button" class="chip c-br" data-r="${k}" aria-pressed="${!j}">${j?ic('rep'):''}${n}</button>`).join('')}</div><div class="wdays" hidden></div>`:''}
+   <button class="btn pri" id="nadd">${ic('plus')}Adicionar</button>`,s=>{
+    pickChips(s);impWire(s);let rep='n',days=null;
+    if(c.day){days=dayPick(s,[parse(sel).getDay()]);s.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rep=b.dataset.r;s.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));s.querySelector('.wdays').hidden=rep!=='cus'})}
+    const goAdd=()=>{const txt=s.querySelector('#nt').value,tag=selTag(s),x=impRead(s);let n=0;
+      if(c.day&&rep!=='n'){const d=rep==='all'?[0,1,2,3,4,5,6]:rep==='wk'?[1,2,3,4,5]:rep==='one'?[parse(sel).getDay()]:days();if(!d.length){toast('Escolha pelo menos um dia');return}
+        const R=rout();txt.split('\n').map(x=>x.trim()).filter(Boolean).forEach(t=>{const o={id:nid('r'),t:t.slice(0,300),tag,days:d,start:sel};applyImp(o,x);R.items.push(o);n++});if(n){save(R.id);render()}}
+      else n=addItems(c.day?getDay(sel):c.l,txt,tag,x);
+      if(n){close();toast((n>1?n+' tarefas adicionadas':'Tarefa adicionada')+(c.day&&rep!=='n'?' · repete':'')+(x.time?' · às '+x.time:''));askNotif()}};
+    s.querySelector('#nadd').onclick=goAdd;s.querySelector('#nt').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))goAdd()}})}
+function newListSheet(){sheet(`<h3>Nova lista</h3><p>Uma lista é um modelo: depois você pode trazer os itens para qualquer dia.</p><input class="field" id="nl" maxlength="80" placeholder="Ex.: Mercado do mês" autofocus enterkeyhint="done"><button class="btn pri" id="nlc">${ic('plus')}Criar lista</button>`,s=>{
+  const goNew=()=>{const n=s.querySelector('#nl').value.trim();if(!n)return;const l={id:nid('l'),name:n,created:Date.now(),items:[]};S.lists[l.id]=l;openList=l.id;tab='listas';save(l.id);render();close()};
+  s.querySelector('#nlc').onclick=goNew;s.querySelector('#nl').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();goNew()}}})}
+let mCur=null;
+function monthSheet(){const d=parse(sel);mCur=new Date(d.getFullYear(),d.getMonth(),1);sheet('<div id="mon"></div>',drawMonth)}
+function drawMonth(){const box=$('#mon');if(!box)return;const y=mCur.getFullYear(),m=mCur.getMonth(),first=new Date(y,m,1),start=addD(first,-first.getDay()),t=today();let g='';
+  for(let i=0;i<42;i++){const d=addD(start,i),k=key(d),s=stats(dayItems(k));
+    g+=`<button class="mday${d.getMonth()!==m?' out':''}${k===sel?' on':''}${k===t?' td':''}" data-k="${k}" aria-label="${esc(longDate(k))}">${d.getDate()}<i class="dot${s.n?(s.d===s.n?' all':' has'):''}"></i></button>`}
+  box.innerHTML=`<div class="calh"><h3 style="margin:0">${MES[m][0].toUpperCase()+MES[m].slice(1)} ${y}</h3><div class="nav"><button class="tchip" data-mt="t">Hoje</button><button class="tbtn sm" data-mm="-1" aria-label="Mês anterior">${ic('chevl')}</button><button class="tbtn sm" data-mm="1" aria-label="Próximo mês">${ic('chevr')}</button></div></div>
+   <div class="mgrid">${WD.map(w=>`<span>${w[0]}</span>`).join('')}${g}</div>`;
+  box.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{mCur=new Date(y,m+ +b.dataset.mm,1);drawMonth()});
+  box.querySelector('[data-mt]').onclick=()=>{sel=today();tab='hoje';close();render()};
+  box.querySelectorAll('.mday').forEach(b=>b.onclick=()=>{sel=b.dataset.k;tab='hoje';close();render()})}
+function searchSheet(){sheet(`<h3>Buscar</h3><input class="field" id="sq" placeholder="Procure em dias e listas" autofocus autocomplete="off"><div id="sr" style="margin-top:10px"></div>`,s=>{
+  const out=s.querySelector('#sr'),run=()=>{const q=s.querySelector('#sq').value.trim().toLowerCase();if(!q){out.innerHTML='<p class="note">Digite para buscar tarefas e listas.</p>';return}
+    const r=[];for(const l of Object.values(S.lists)){if(!l.kind&&l.name.toLowerCase().includes(q))r.push([l,null]);for(const i of l.items)if(!i.skip&&i.t.toLowerCase().includes(q))r.push([l,i])}
+    r.sort((a,b)=>(b[0].date||'')<(a[0].date||'')?-1:1);
+    out.innerHTML=r.length?r.slice(0,60).map(([l,i],n)=>`<button class="res" data-n="${n}">${ic(i?tg(i.tag)[1]:'clip')}<span>${esc(i?i.t:l.name)}<small>${i&&i.d?'Concluída · ':''}${l.kind==='day'?esc(longDate(l.date)):l.kind==='routines'?'Repete · '+esc(daysTxt(i.days||[])):i?esc(l.name):'Lista'}</small></span></button>`).join(''):'<p class="note">Nada encontrado.</p>';
+    out.querySelectorAll('.res').forEach(b=>b.onclick=()=>{const[l,i]=r[+b.dataset.n];close();
+      if(l.kind==='routines'){tab='listas';openList=null;render();return}
+      if(l.kind==='day'){sel=l.date;tab='hoje'}else{openList=l.id;tab='listas'}render();
+      const it=i&&[...document.querySelectorAll('.item')].find(x=>x.dataset.id===i.id);if(it){it.classList.add('hl');it.scrollIntoView({block:'center',behavior:'smooth'})}})};
+  s.querySelector('#sq').oninput=run;run()})}
+function settingsSheet(){const synced=!!col&&!firstSnap,ls=Object.values(S.lists).filter(l=>!l.temp);
+  sheet(`<h3>Configurações</h3>
+   <div class="card" style="padding:14px;display:flex;gap:12px;align-items:center">${ic(synced?'cloud':'phone')}<div><b>${synced?'Salvo na sua conta':NATIVE?'Salvo neste celular':'Salvo neste aparelho'}</b><div class="note" style="margin:2px 0 0">${synced?'Seus dias e listas acompanham você em qualquer aparelho em que entrar com a mesma conta Claude.':NATIVE?'Tudo fica guardado neste celular. Faça um backup de vez em quando.':'Entre na sua conta Claude para salvar também na nuvem. Faça um backup de vez em quando.'}</div></div></div>
+   <span class="lbl">Tema</span>
+   <div class="themes">${Object.entries(THEMES).map(([k,t])=>`<button class="theme" data-th="${k}" aria-pressed="${k===skin}"><div class="pv" style="background:${t.pv}">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>
+   <span class="lbl">Avisos de tarefas importantes</span>
+   <div class="card" style="padding:14px"><p class="note" style="margin:0 0 10px">${NATIVE?'O celular avisa com notificações 1 hora e 30 min antes, mesmo com o app fechado.':(canNotif()?'Notificações ativadas.':'Os avisos aparecem dentro do app, com som e vibração, enquanto ele estiver aberto.')+' Com o app fechado, o celular não consegue avisar por aqui.'}</p>
+   <div class="row2" style="margin-top:0">${NATIVE?`<button class="btn out" id="nexact">${ic('clock')}Avisos no horário exato</button>`:('Notification' in window)&&Notification.permission==='default'?`<button class="btn out" id="nperm">${ic('bell')}Ativar notificações</button>`:''}<button class="btn out" id="ntest">${ic('bell')}Testar aviso</button></div></div>
+   <span class="lbl">Backup</span>
+   <div class="row2" style="margin-top:0"><button class="btn out" id="bexp">${ic('copy')}Copiar backup</button><button class="btn out" id="bimp">${ic('undo')}Restaurar</button></div>
+   <div id="bbox"></div>
+   <p class="note">Versículos: Bíblia Livre (BLIVRE), Copyright © Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 4.0 Brasil. Reprodução permitida desde que mencionados fonte e autores.</p>
+   <p class="note">${regular().length} lista${regular().length===1?'':'s'} · ${ls.filter(l=>l.kind==='day').length} dias planejados · ${S.lists.routines?S.lists.routines.items.length:0} tarefas que se repetem</p>`,s=>{
+    const np=s.querySelector('#nperm');if(np)np.onclick=async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'Notificações ativadas':'O navegador não liberou notificações aqui — os avisos continuam dentro do app.')}catch(e){toast('O navegador não liberou notificações aqui — os avisos continuam dentro do app.')}};
+    const nx=s.querySelector('#nexact');if(nx)nx.onclick=async()=>{try{const r=await LN.checkExactNotificationSetting();if(r&&r.exact_alarm==='granted'){toast('Avisos no horário exato já estão liberados')}else await LN.changeExactNotificationSetting()}catch(e){toast('Neste celular os avisos já funcionam no horário.')}};
+    s.querySelector('#ntest').onclick=NATIVE?async()=>{close();try{const p=await LN.requestPermissions();if(p.display!=='granted'){toast('Permita as notificações do app nas configurações do celular.');return}
+      await LN.schedule({notifications:[{id:7,title:'Tarefa importante em 30 min',body:'Exemplo de aviso · chega em 10 segundos',schedule:{at:new Date(Date.now()+10000),allowWhileIdle:true},channelId:'importantes'}]});toast('Aviso de teste em 10 segundos — pode fechar o app')}catch(e){toast('Não foi possível agendar o teste.')}}:()=>{close();const d=new Date(Date.now()+30*60000);fireAlert({t:'Exemplo de tarefa importante',time:pad(d.getHours())+':'+pad(d.getMinutes()),id:'teste'},today(),d.getTime())};
+    s.querySelectorAll('.theme').forEach(b=>b.onclick=()=>{applySkin(b.dataset.th,true);s.querySelectorAll('.theme').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+    s.querySelector('#bexp').onclick=async()=>{const txt=JSON.stringify({app:'checklist',v:2,lists:ls.map(clean)});
+      try{await navigator.clipboard.writeText(txt);toast('Backup copiado. Cole em um bloco de notas.')}catch(e){s.querySelector('#bbox').innerHTML='<p class="note">Copie o texto abaixo:</p><textarea class="field" rows="4" readonly></textarea>';s.querySelector('#bbox textarea').value=txt}};
+    s.querySelector('#bimp').onclick=()=>{s.querySelector('#bbox').innerHTML='<textarea class="field" id="bt" rows="4" placeholder="Cole aqui o texto do backup" style="margin-top:10px"></textarea><button class="btn pri" id="bgo">Restaurar</button>';
+      s.querySelector('#bgo').onclick=()=>{try{const d=JSON.parse(s.querySelector('#bt').value);let n=0;
+        for(const x of d.lists||[]){if(!x||!Array.isArray(x.items))continue;const items=x.items.map(parseItem);
+          if(x.kind==='day'&&/^\d{4}-\d\d-\d\d$/.test(x.date)){const t=getDay(x.date);t.items.push(...items.filter(i=>!t.items.some(j=>j.id===i.id)));save(t.id)}
+          else if(x.kind==='routines'){const R=rout();R.items.push(...items.filter(i=>!R.items.some(j=>j.id===i.id)));save(R.id)}
+          else{const l={id:nid('l'),name:String(x.name||'Lista'),created:Date.now()+n,items:items.map(i=>({...i,id:nid('i')}))};S.lists[l.id]=l;save(l.id)}n++}
+        render();close();toast(n+' ite'+(n===1?'m restaurado':'ns restaurados'))}catch(e){toast('Esse texto não parece um backup válido.')}}};
+  })}
+const SAMPLE=[['Passear com o cachorro','pets'],['Trocar a água do gato','pets'],['Responder e-mails','trabalho'],['Fazer compras do mês','compras'],['Ler 20 páginas','estudos'],['Ver um filme','lazer']];
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],[data-tab]');if(!t||t.closest('#sheet')&&!t.dataset.act)return;
+  if(t.dataset.tab){tab=t.dataset.tab;if(tab!=='listas')openList=null;else if(t.getAttribute('aria-selected')==='true')openList=null;try{localStorage.setItem(LS+'.tab',tab)}catch(e){}render();scrollTo({top:0});return}
+  const a=t.dataset.act;
+  if(a==='toggle')toggle(t);
+  else if(a==='imenu')itemMenu(t);
+  else if(a==='lmenu'){e.stopPropagation();if(t.dataset.l)listMenu(S.lists[t.dataset.l],false);else{const c=ctx();listMenu(c.day?getDay(sel):c.l,c.day)}}
+  else if(a==='open'){openList=t.dataset.l;render();scrollTo({top:0})}
+  else if(a==='back'){openList=null;render()}
+  else if(a==='pick'){sel=t.dataset.k;render()}
+  else if(a==='wk')go(+t.dataset.n);
+  else if(a==='today'){sel=today();render()}
+  else if(a==='month')monthSheet();
+  else if(a==='redit'){const r=rout().items.find(x=>x.id===t.dataset.r);r&&routineSheet(r)}
+  else if(a==='fab')tab==='listas'&&!openList?newListSheet():addSheet();
+  else if(a==='newlist')newListSheet();
+  else if(a==='fromlist')fromListSheet();
+  else if(a==='search')searchSheet();
+  else if(a==='settings')settingsSheet();
+  else if(a==='clear')clearDone(S.lists[t.dataset.l]);
+  else if(a==='sample'){const l=getDay(sel);SAMPLE.forEach(([n,g])=>l.items.push({id:nid('i'),t:n,d:false,tag:g}));save(l.id);render()}
+  else if(a==='undo'){undoFn&&undoFn();undoFn=null;$('#toast').classList.remove('on')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.matches('.lcard[role=button]'))e.target.click()});
+document.addEventListener('submit',e=>{e.preventDefault();const inp=e.target.querySelector('#qin');if(!inp)return;const c=ctx();if(addItems(c.day?getDay(sel):c.l,inp.value)){const v=document.getElementById('qin');v&&v.focus()}});
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')close()});
+/* ---------- tela de boas-vindas ---------- */
+const VERSES=[{"t": "Não estejais ansiosos por coisa alguma; mas em tudo, por meio de orações e súplicas com ações de gratidão, sejam os vossos pedidos conhecidos por Deus; e a paz de Deus, que excede todo entendimento, guardará os vossos corações e as vossas mentes em Cristo Jesus.", "r": "Filipenses 4:6-7"}, {"t": "Posso todas as coisas naquele que me fortalece.", "r": "Filipenses 4:13"}, {"t": "E meu Deus suprirá todas as vossas necessidades segundo as suas riquezas em glória em Cristo Jesus.", "r": "Filipenses 4:19"}, {"t": "Não andeis, pois, ansiosos pelo dia de amanhã, porque o amanhã cuidará de si mesmo. Basta a cada dia o seu mal.", "r": "Mateus 6:34"}, {"t": "Vinde a mim todos vós que estais cansados e sobrecarregados, e eu vos farei descansar.", "r": "Mateus 11:28"}, {"t": "Tomai sobre vós o meu jugo e aprendei de mim, porque sou manso e humilde de coração; e encontrareis descanso para as vossas almas.", "r": "Mateus 11:29"}, {"t": "Olhai para as aves do céu, que não semeiam, nem ceifam, nem ajuntam em celeiros; e contudo vosso Pai celestial as alimenta. Não sois vós muito mais importantes que elas?", "r": "Mateus 6:26"}, {"t": "Mas buscai primeiramente o seu Reino e a sua justiça, e todas estas coisas vos serão acrescentadas.", "r": "Mateus 6:33"}, {"t": "Lançando sobre ele toda a vossa ansiedade; porque ele tem cuidado de vós.", "r": "1 Pedro 5:7"}, {"t": "A paz vos deixo, minha paz vos dou; vou dá-la a vós, não como o mundo a dá. Não se perturbe vosso coração, nem se atemorize.", "r": "João 14:27"}, {"t": "Estas coisas tenho vos dito para que tenhais paz em mim; no mundo tereis aflição; mas tende bom ânimo; eu venci o mundo.", "r": "João 16:33"}, {"t": "Não se perturbe vosso coração; credes em Deus, crede também em mim.", "r": "João 14:1"}, {"t": "Não temas, porque eu estou contigo; não te assombres, porque eu sou teu Deus. Eu te fortaleço, te ajudo, e te sustento com a minha mão direita de justiça.", "r": "Isaías 41:10"}, {"t": "Porque eu, o SENHOR teu Deus, te seguro pela tua mão direita, e te digo: Não temas; eu te ajudo.", "r": "Isaías 41:13"}, {"t": "Ele dá força ao cansado, e multiplica as forças daquele que não tem vigor.", "r": "Isaías 40:29"}, {"t": "Mas os que confiam no SENHOR renovarão as forças, subirão com asas como águias; correrão, e não se cansarão; caminharão, e não se fatigarão.", "r": "Isaías 40:31"}, {"t": "Tu guardarás em completa paz aquele que tem firme entendimento, pois ele confia em ti.", "r": "Isaías 26:3"}, {"t": "Quando passares pelas águas, estarei contigo; e ao passares pelos rios, eles não te submergirão; quando passares pelo fogo, não te queimarás, nem as chamas arderão em ti.", "r": "Isaías 43:2"}, {"t": "Porém agora assim diz o SENHOR, o teu Criador, ó Jacó, e o teu Formador, ó Israel: Não temas, porque eu te resgatei; chamei a ti por teu nome; tu és meu.", "r": "Isaías 43:1"}, {"t": "Porque montes se removerão e morros se retirarão, porém minha bondade não se removerá de ti, nem o pacto de minha paz se retirará, diz o SENHOR, que tem compaixão de ti.", "r": "Isaías 54:10"}, {"t": "Eis que Deus é minha salvação; nele confiarei, e não terei medo; porque minha força e minha canção é o SENHOR DEUS; e ele tem sido minha salvação.", "r": "Isaías 12:2"}, {"t": "E até vossa velhice eu serei o mesmo, e ainda até à idade dos cabelos grisalhos eu vos carregarei; eu vos fiz, e eu vos levarei; eu vos carregarei e vos livrarei.", "r": "Isaías 46:4"}, {"t": "E será que, antes que clamem, eu responderei; enquanto ainda estiverem falando, eu ouvirei.", "r": "Isaías 65:24"}, {"t": "O SENHOR é meu pastor, nada me faltará.", "r": "Salmos 23:1"}, {"t": "Ainda que eu venha a andar pelo vale da sombra da morte, não temerei mal algum, porque tu estás comigo; tua vara e teu cajado me consolam.", "r": "Salmos 23:4"}, {"t": "Deus é nosso refúgio e força; socorro oportuno nas angústias.", "r": "Salmos 46:1"}, {"t": "Ficai quietos, e sabei que eu sou Deus; eu serei exaltado entre as nações; serei exaltado sobre a terra.", "r": "Salmos 46:10"}, {"t": "Entrega tuas preocupações ao SENHOR, e ele te sustentará; ele não permitirá que o justo fique caído para sempre.", "r": "Salmos 55:22"}, {"t": "No dia em que eu tiver medo, eu confiarei em ti.", "r": "Salmos 56:3"}, {"t": "Busquei ao SENHOR. Ele me respondeu, e me livrou de todos os meus temores.", "r": "Salmos 34:4"}, {"t": "O SENHOR está perto daqueles que estão com o coração partido, e salva os aflitos de espírito.", "r": "Salmos 34:18"}, {"t": "Eu deitarei, e dormirei em paz; porque só tu, SENHOR, me fazes descansar seguro.", "r": "Salmos 4:8"}, {"t": "Aquele que mora no esconderijo do Altíssimo, à sombra do Todo-Poderoso habitará.", "r": "Salmos 91:1"}, {"t": "Direi ao SENHOR: Tu és meu refúgio e minha fortaleza; Deus meu, em quem confio.", "r": "Salmos 91:2"}, {"t": "Quando minhas preocupações se multiplicavam dentro de mim, teus consolos confortaram a minha alma.", "r": "Salmos 94:19"}, {"t": "O SENHOR é minha luz e minha salvação; a quem temerei? O SENHOR é a força da minha vida; de quem terei medo?", "r": "Salmos 27:1"}, {"t": "Espera no SENHOR, esforça-te, e ele fortalecerá o teu coração; espera pois ao SENHOR.", "r": "Salmos 27:14"}, {"t": "Conduz teu caminho ao SENHOR, e confia nele; e ele lhe fará o bem.", "r": "Salmos 37:5"}, {"t": "Descansa-te no SENHOR, e espera por ele.", "r": "Salmos 37:7"}, {"t": "E agrada-te no SENHOR; e ele te dará os pedidos de teu coração.", "r": "Salmos 37:4"}, {"t": "Levanto meus olhos aos montes. De onde virá meu socorro? Meu socorro vem do SENHOR, que fez os céus e a terra.", "r": "Salmos 121:1-2"}, {"t": "Certamente minha alma se aquieta por causa de Deus; dele vem minha salvação.", "r": "Salmos 62:1"}, {"t": "Confiai, povo, nele em todo o tempo; derramai vosso coração diante dele; Deus é nosso refúgio. (Selá)", "r": "Salmos 62:8"}, {"t": "Este é o dia em que o SENHOR agiu; alegremos e enchamos de alegria nele.", "r": "Salmos 118:24"}, {"t": "Porque sua ira dura por um momento; mas seu favor dura por toda a vida; o choro fica pela noite, mas a alegria vem pela manhã.", "r": "Salmos 30:5"}, {"t": "Ponho ao SENHOR continuamente diante de mim; porque ele está à minha direita; nunca serei abalado.", "r": "Salmos 16:8"}, {"t": "Tu me farás conhecer o caminho da vida; fartura de alegrias há em tua presença; agrados estão em tua mão direita para sempre.", "r": "Salmos 16:11"}, {"t": "Sede fortes, e ele fortalecerá vosso coração, todos vós que esperais no SENHOR.", "r": "Salmos 31:24"}, {"t": "Por que estás abatida, minha alma? E por que te inquietas em mim? Espera em Deus; porque eu ainda o louvarei; ele é a minha salvação e o meu Deus.", "r": "Salmos 42:11"}, {"t": "Minha carne e meu coração desfalecem; porém Deus será a rocha do meu coração e minha porção para sempre.", "r": "Salmos 73:26"}, {"t": "Ele sara aos de coração partido, e os cura de suas dores.", "r": "Salmos 147:3"}, {"t": "O SENHOR é a minha força e meu escudo; meu coração confiou nele, e foi socorrido; por isso meu coração salta de alegria; e com meu canto eu o louvarei.", "r": "Salmos 28:7"}, {"t": "Eu te instruirei, e te ensinarei o caminho que deves seguir; eu te aconselharei, e porei meus olhos em ti.", "r": "Salmos 32:8"}, {"t": "O SENHOR é minha rocha, e minha fortaleza, e meu libertador, meu Deus, meu rochedo, em quem confio; é meu escudo, e a força da minha salvação, meu alto refúgio.", "r": "Salmos 18:2"}, {"t": "Porém tu, SENHOR, és escudo para mim; minha glória, e o que levanta minha cabeça.", "r": "Salmos 3:3"}, {"t": "Eu me deitei, e dormi; acordei, porque o SENHOR me sustentava.", "r": "Salmos 3:5"}, {"t": "De madrugada faze com que eu ouça tua bondade, porque em ti confio; faze-me saber o caminho que devo seguir, porque a ti levanto minha alma.", "r": "Salmos 143:8"}, {"t": "Tua palavra é lâmpada para meus pés e luz para meu caminho.", "r": "Salmos 119:105"}, {"t": "Muita paz têm aqueles que amam a tua lei; e para eles não há tropeço.", "r": "Salmos 119:165"}, {"t": "O SENHOR será um refúgio para o aflito; um refúgio em tempos de angústia.", "r": "Salmos 9:9"}, {"t": "O SENHOR dará força a seu povo; o SENHOR abençoará a seu povo com paz.", "r": "Salmos 29:11"}, {"t": "Deus está no meio dela; ela não será abalada; Deus a ajudará ao romper da manhã.", "r": "Salmos 46:5"}, {"t": "Tem misericórdia de mim, ó Deus, tem misericórdia de mim; porque minha alma confia em ti, e eu me refugio sob a sombra de tuas asas, até que os meus problemas passem de mim.", "r": "Salmos 57:1"}, {"t": "Mas eu cantarei sobre tua força; e pela manhã com alegria louvarei tua bondade; porque tu tens sido meu alto refúgio e abrigo no dia da minha angústia.", "r": "Salmos 59:16"}, {"t": "Porque tu tens sido meu socorro; e à sombra de tuas asas cantarei de alegria.", "r": "Salmos 63:7"}, {"t": "No dia de minha angústia clamarei a ti, pois tu me responderás.", "r": "Salmos 86:7"}, {"t": "Minha alma, volta ao teu descanso, pois o SENHOR tem te tratado bem.", "r": "Salmos 116:7"}, {"t": "No dia em que clamei, tu me respondeste; e me fortaleceste com força em minha alma.", "r": "Salmos 138:3"}, {"t": "O SENHOR está perto de todos os que o chamam; de todos os que clamam a ele sinceramente.", "r": "Salmos 145:18"}, {"t": "Confia no SENHOR com todo o teu coração; e não te apoies em teu próprio entendimento. Dá reconhecimento a ele em todos os teus caminhos; e ele endireitará tuas veredas.", "r": "Provérbios 3:5-6"}, {"t": "A ansiedade no coração do homem o abate; mas uma boa palavra o alegra.", "r": "Provérbios 12:25"}, {"t": "Confia tuas obras ao SENHOR, e teus pensamentos serão firmados.", "r": "Provérbios 16:3"}, {"t": "O coração do homem planeja seu caminho, mas é o SENHOR que dirige seus passos.", "r": "Provérbios 16:9"}, {"t": "Quando te deitares, não terás medo; tu deitarás, e teu sono será suave.", "r": "Provérbios 3:24"}, {"t": "O coração alegre é um bom remédio, mas o espírito abatido faz os ossos se secarem.", "r": "Provérbios 17:22"}, {"t": "Acima de tudo o que se deve guardar, guarda o teu coração; porque dele procedem as saídas da vida.", "r": "Provérbios 4:23"}, {"t": "O nome do SENHOR é uma torre forte; o justo correrá até ele, e ficará seguro.", "r": "Provérbios 18:10"}, {"t": "Olha que te mando que te esforces e sejas valente: não temas nem desmaies, porque o SENHOR teu Deus será contigo onde quer que fores.", "r": "Josué 1:9"}, {"t": "Esforçai-vos e tende ânimo; não temais, nem tenhais medo deles: que o SENHOR teu Deus é o que vai contigo: não te deixará nem te desamparará.", "r": "Deuteronômio 31:6"}, {"t": "E o SENHOR é o que vai diante de ti; ele será contigo, não te deixará, nem te desamparará; não temas, nem te intimides.", "r": "Deuteronômio 31:8"}, {"t": "E sabemos que todas as coisas juntamente contribuem para o bem daqueles que amam a Deus, dos que são chamados segundo o seu propósito.", "r": "Romanos 8:28"}, {"t": "Então, que diremos acerca dessas coisas? Se Deus é por nós, quem será contra nós?", "r": "Romanos 8:31"}, {"t": "Pois tenho certeza que nem a morte, nem a vida, nem anjos, nem principados, nem o presente, nem o futuro, nem poderes, nem altura, nem profundeza, nem qualquer outra criatura poderá nos separar do amor de Deus, que está em Cristo Jesus, nosso Senhor.", "r": "Romanos 8:38-39"}, {"t": "O Deus da esperança vos encha de toda alegria e paz na fé, para que abundeis em esperança no poder do Espírito Santo.", "r": "Romanos 15:13"}, {"t": "Alegrai-vos na esperança. Sede pacientes na aflição. Perseverai na oração.", "r": "Romanos 12:12"}, {"t": "Mas ele me disse: “Minha graça te basta, porque meu poder se aperfeiçoa na fraqueza”. Por isso, com muito prazer, eu me orgulharei nas minhas fraquezas, para que o poder de Cristo habite em mim.", "r": "2 Coríntios 12:9"}, {"t": "Por isso não desfalecemos; mas ainda que nosso ser exterior se destrua, todavia o interior se renova a cada dia.", "r": "2 Coríntios 4:16"}, {"t": "Porque nossa leve e momentânea aflição nos produz um peso eterno de excelentíssima glória. Por isso nós não prestamos atenção para as coisas visíveis, mas sim para as invisíveis; porque as coisas visíveis são temporárias, mas as invisíveis são eternas.", "r": "2 Coríntios 4:17-18"}, {"t": "Pois andamos pela fé, e não pela vista.", "r": "2 Coríntios 5:7"}, {"t": "Pois Deus não nos deu espírito de medo; mas sim de força, de amor, e de moderação.", "r": "2 Timóteo 1:7"}, {"t": "De maneira que devemos ter a confiança de dizer: O Senhor é meu ajudador; não temerei o que o ser humano poderá fazer a mim.", "r": "Hebreus 13:6"}, {"t": "Ora, a fé é a certeza das coisas que se esperam, e a prova das coisas que não se veem.", "r": "Hebreus 11:1"}, {"t": "Portanto, acheguemo-nos com confiança ao trono da graça, para que possamos receber misericórdia e encontrar graça para sermos socorridos no tempo adequado.", "r": "Hebreus 4:16"}, {"t": "É pelas bondades do SENHOR que não somos consumidos, porque suas misericórdias não têm fim. Elas são novas a cada manhã; grande é a tua fidelidade.", "r": "Lamentações 3:22-23"}, {"t": "Bom é o SENHOR para os que nele esperam, para a alma que o busca.", "r": "Lamentações 3:25"}, {"t": "Porque eu sei os pensamentos que penso quanto a vós, diz o SENHOR, pensamentos de paz, e não de mal, para vos dar um futuro com esperança.", "r": "Jeremias 29:11"}, {"t": "Bendito o homem que confia no SENHOR, cuja confiança é o SENHOR.", "r": "Jeremias 17:7"}, {"t": "Clama a mim, e eu te responderei; e te direi coisas grandes e difíceis que tu não conheces.", "r": "Jeremias 33:3"}, {"t": "O SENHOR está no meio de ti, guerreiro que salva; ele terá prazer em ti com alegria; ele te aquietará em seu amor, se encherá de alegria por causa de ti com júbilo.", "r": "Sofonias 3:17"}, {"t": "O SENHOR lutará por vós, e vós ficai quietos.", "r": "Êxodo 14:14"}, {"t": "E ele disse: Meu rosto irá contigo, e te farei descansar.", "r": "Êxodo 33:14"}, {"t": "O SENHOR é bom, é fortaleza no dia da angústia; ele conhece os que nele confiam.", "r": "Naum 1:7"}, {"t": "Porém não cansemos de fazer o bem, pois no tempo devido colheremos, se não desistirmos.", "r": "Gálatas 6:9"}, {"t": "Bendito é o homem que suporta a provação; pois, quando for aprovado, receberá a coroa da vida, que o Senhor prometeu aos que o amam.", "r": "Tiago 1:12"}, {"t": "Se algum de vós tem falta de sabedoria, peça a Deus, que concede generosamente a todos sem repreender, e lhe será dada.", "r": "Tiago 1:5"}, {"t": "E a paz de Cristo, para a qual também fostes chamados em um só corpo, governe em vossos corações, e sede gratos.", "r": "Colossenses 3:15"}, {"t": "Tudo quanto fizerdes, fazei de coração, como que para o Senhor, e não para as pessoas.", "r": "Colossenses 3:23"}, {"t": "Portanto, meus amados irmãos, sede firmes, imóveis e sempre abundantes na obra do Senhor, sabendo que o vosso trabalho não é vão no Senhor.", "r": "1 Coríntios 15:58"}, {"t": "Nenhuma tentação vos veio, que não fosse humana; porém Deus é fiel; que não vos deixará tentar mais do que o que podeis, antes com a tentação também dará a saída, para que a possais suportar.", "r": "1 Coríntios 10:13"}, {"t": "Vigiai, ficai firmes na fé, sede corajosos, e vos esforçai.", "r": "1 Coríntios 16:13"}, {"t": "E o mesmo Senhor da paz vos dê sempre paz em toda maneira. O Senhor seja com todos vós.", "r": "2 Tessalonicenses 3:16"}, {"t": "E Jesus lhe disse: Se podes? Tudo é possível ao que crê.", "r": "Marcos 9:23"}, {"t": "Mas Jesus, não dando atenção a essa palavra que havia sido falada, disse ao líder de sinagoga: Não temas; crê somente.", "r": "Marcos 5:36"}, {"t": "Portanto eu vos digo que tudo o que pedirdes orando, crede que recebereis, e vós o tereis.", "r": "Marcos 11:24"}, {"t": "Pois para Deus nada será impossível.", "r": "Lucas 1:37"}, {"t": "Não temas, ó pequeno rebanho; porque vosso Pai se agradou de dar a vós o Reino.", "r": "Lucas 12:32"}, {"t": "DEUS, o Senhor, é minha fortaleza; ele fará meus pés como os das corças, e me fará andar sobre meus lugares altos.", "r": "Habacuque 3:19"}, {"t": "Eu, porém, observarei ao SENHOR, esperarei ao Deus de minha salvação; meu Deus me ouvirá.", "r": "Miqueias 7:7"}, {"t": "No amor não há medo; pelo contrário, o perfeito amor expulsa o medo; pois o medo envolve castigo; e o que teme não está aperfeiçoado em amor.", "r": "1 João 4:18"}, {"t": "Por fim, fortalecei-vos no Senhor e na força do seu poder.", "r": "Efésios 6:10"}, {"t": "E eis que eu estou convosco todos os dias, até o fim dos tempos.", "r": "Mateus 28:20"}, {"t": "Eu vim para que tenham vida, e a tenham em abundância.", "r": "João 10:10"}, {"t": "Eu sou a videira, vós sois os ramos; quem está em mim, e eu nele, esse dá muito fruto; porque sem mim nada podeis fazer.", "r": "João 15:5"}, {"t": "Esperei com esperança no SENHOR, e ele se inclinou a mim, e ouviu o meu clamor.", "r": "Salmos 40:1"}, {"t": "Ele me tirou de uma cova de tormento, de um lamaceiro de barro; e pôs os meus pés sobre uma rocha; ele firmou meus passos.", "r": "Salmos 40:2"}, {"t": "Louva ao SENHOR, ó minha alma; e não te esqueças de nenhum dos benefícios dele.", "r": "Salmos 103:2"}, {"t": "Ele fez cessar as tormentas, e as ondas se calaram.", "r": "Salmos 107:29"}, {"t": "Os que semeiam em lágrimas colherão com alegria.", "r": "Salmos 126:5"}, {"t": "E o SENHOR te guiará continuamente, fartará a tua alma mesmo em grandes secas, e fortalecerá teus ossos; e tu serás como um jardim regado, como um manancial de águas, cujas águas nunca faltam.", "r": "Isaías 58:11"}, {"t": "E a esperança não frustra, porque o amor de Deus está derramado em nossos corações pelo Espírito Santo que nos foi dado.", "r": "Romanos 5:5"}, {"t": "E disto tenho certeza: aquele que começou a boa obra em vós irá completá-la até o dia de Cristo Jesus.", "r": "Filipenses 1:6"}, {"t": "Alegrai-vos sempre. Orai sem cessar. Agradecei em tudo, pois essa é a vontade de Deus em Cristo Jesus para vós mesmos.", "r": "1 Tessalonicenses 5:16-18"}, {"t": "Que ele dê a ti conforme o teu coração, e faça cumprir todo o teu propósito.", "r": "Salmos 20:4"}, {"t": "E que o agrado do SENHOR nosso Deus seja sobre nós; e confirma as obras de nossas mãos sobre nós; sim, a obra de nossas mãos, confirma!", "r": "Salmos 90:17"}, {"t": "Aquele que pensa prudentemente na palavra encontrará o bem; e quem confia no SENHOR é bem-aventurado.", "r": "Provérbios 16:20"}, {"t": "Os passos do homem justo são preparados pelo SENHOR; e ele tem prazer em seu caminho. Quando cai, ele não fica derrubado, pois o SENHOR sustenta a sua mão.", "r": "Salmos 37:23-24"}, {"t": "Eu te louvarei porque de um jeito assombroso e maravilhoso eu fui feito; maravilhosas são tuas obras; e minha alma sabe muito bem.", "r": "Salmos 139:14"}, {"t": "Porque eis que o inverno já passou; a chuva se acabou, e foi embora. As flores aparecem na terra, o tempo da cantoria chegou; e ouve-se a voz da rolinha em nossa terra.", "r": "Cânticos 2:11-12"}, {"t": "Para todas as coisas há um tempo determinado, e todo propósito abaixo do céu tem seu tempo.", "r": "Eclesiastes 3:1"}, {"t": "SENHOR, pela manhã ouvirás minha voz; pela manhã apresentarei meu clamor a ti, e ficarei esperando.", "r": "Salmos 5:3"}, {"t": "Sejam agradáveis as palavras de minha boca, e o pensamento do meu coração, diante de ti, ó SENHOR, minha rocha e meu Libertador.", "r": "Salmos 19:14"}, {"t": "O SENHOR te abençoe, e te guarde: Faça resplandecer o SENHOR seu rosto sobre ti, e tenha de ti misericórdia: O SENHOR levante a ti seu rosto, e ponha em ti paz.", "r": "Números 6:24-26"}];
+{
+  const h=new Date().getHours(),g=h>=5&&h<12?['Bom dia','sun']:h>=12&&h<18?['Boa tarde','sunset']:['Boa noite','moon'];
+  const IC={sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+    sunset:'<path d="M7.5 15a4.5 4.5 0 0 1 9 0M3 15h18M5 19h14M12 4v4M5.6 8.6l1.5 1.5M18.4 8.6l-1.5 1.5"/>',
+    moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'};
+  $('#hTxt').textContent=g[0];
+  $('#hGreet').insertAdjacentHTML('afterbegin',`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[g[1]]}</svg>`);
+  $('#hToday').textContent=longDate(today());
+  if(g[1]==='moon'){const p=$('#hPic');p.classList.add('sleep');p.innerHTML='<img src="img/cat.png" alt=""><img src="img/dog.png" alt="">'}
+  let last=-1;try{last=+localStorage.getItem(LS+'.verse')}catch(e){}
+  const pick=()=>{let i;do{i=Math.floor(Math.random()*VERSES.length)}while(VERSES.length>1&&i===last);last=i;try{localStorage.setItem(LS+'.verse',i)}catch(e){}
+    $('#hV').textContent=VERSES[i].t;$('#hR').textContent=VERSES[i].r;const v=$('#hVerse');v.classList.remove('swap');void v.offsetWidth;v.classList.add('swap')};
+  pick();$('#hAgain').onclick=pick;
+  document.body.style.overflow='hidden';
+  const enter=()=>{const el=$('#hello');el.classList.add('out');document.body.style.overflow='';setTimeout(()=>el.remove(),500);setTimeout(()=>$('.tab[aria-selected=true]')?.focus({preventScroll:true}),60)};
+  $('#hGo').onclick=enter;
+  document.addEventListener('keydown',function k(e){if(e.key==='ArrowRight'&&$('#hello')){enter();document.removeEventListener('keydown',k)}});
+  let x0=null;const hl=$('#hello');hl.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});hl.addEventListener('touchend',e=>{if(x0!=null&&x0-e.changedTouches[0].clientX>70)enter();x0=null});
+}
+/* ---------- app instalado (Capacitor): notificações do sistema ---------- */
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const LN=NATIVE?((CAP.Plugins&&CAP.Plugins.LocalNotifications)||(CAP.registerPlugin&&CAP.registerPlugin('LocalNotifications'))||null):null;
+const hid=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>1)||1};
+function upcoming(days){const out=[],now=Date.now();
+  for(let d=0;d<=days;d++){const k=key(addD(new Date(),d));
+    for(const i of dayItems(k)){if(i.tag!=='importante'||!i.time||i.d||!i.alerts||!i.alerts.length)continue;
+      const at=parse(k);at.setHours(+i.time.slice(0,2),+i.time.slice(3),0,0);
+      for(const a of i.alerts){const f=at.getTime()-a*60000;if(f>now+5000)out.push({key:(i.rid?'r'+i.rid:i.id)+'|'+k+'|'+a,at:f,a,i,k})}}}
+  return out.sort((x,y)=>x.at-y.at)}
+let nT=null,nBusy=false,nAgain=false;
+function nativeSoon(){if(!LN)return;clearTimeout(nT);nT=setTimeout(syncNative,800)}
+async function syncNative(){if(nBusy){nAgain=true;return}nBusy=true;
+  try{const list=upcoming(30).slice(0,60);let old=[];try{old=JSON.parse(localStorage.getItem(LS+'.nids')||'[]')}catch(e){}
+    if(old.length)await LN.cancel({notifications:old.map(id=>({id}))});
+    if(list.length){const p=await LN.checkPermissions();
+      if(p.display!=='granted'){const r=await LN.requestPermissions();if(r.display!=='granted'){localStorage.setItem(LS+'.nids','[]');return}}
+      await LN.schedule({notifications:list.map(n=>({id:hid(n.key),title:'Tarefa importante '+(n.a===60?'em 1 hora':'em 30 min'),body:`${n.i.t} · ${dayLabel(n.k)} às ${n.i.time}`,
+        schedule:{at:new Date(n.at),allowWhileIdle:true},channelId:'importantes',extra:{k:n.k}}))})}
+    localStorage.setItem(LS+'.nids',JSON.stringify(list.map(n=>hid(n.key))));
+  }catch(e){console.warn('notificações',e)}finally{nBusy=false;if(nAgain){nAgain=false;nativeSoon()}}}
+if(LN){
+  try{const c=LN.createChannel&&LN.createChannel({id:'importantes',name:'Tarefas importantes',description:'Avisos 1 hora e 30 min antes',importance:5,visibility:1,vibration:true});c&&c.catch&&c.catch(()=>{})}catch(e){}
+  try{LN.addListener('localNotificationActionPerformed',ev=>{const k=ev&&ev.notification&&ev.notification.extra&&ev.notification.extra.k;if(!k)return;
+    const h=$('#hello');if(h)h.remove();document.body.style.overflow='';sel=k;tab='hoje';openList=null;close();render()})}catch(e){}
+  nativeSoon();document.addEventListener('visibilitychange',()=>{if(!document.hidden)nativeSoon()});
+}
+
+/* ---------- avisos de tarefas importantes ---------- */
+let actx=null;
+document.addEventListener('pointerdown',()=>{try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)()}if(actx.state==='suspended')actx.resume()}catch(e){}},{capture:true});
+function chime(){try{if(!actx)return;const t=actx.currentTime;[[880,0],[1175,.18],[1568,.36]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.22,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.5);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.55)})}catch(e){}}
+const canNotif=()=>{if(NATIVE)return true;try{return 'Notification' in window&&Notification.permission==='granted'}catch(e){return false}};
+function notifHint(s){const h=s.querySelector('#nhint');if(!h)return;
+  h.textContent=NATIVE?'O celular avisa com uma notificação, mesmo com o app fechado.':canNotif()?'Você recebe o aviso como notificação e dentro do app, enquanto ele estiver aberto.':'O aviso aparece dentro do app, com som, enquanto ele estiver aberto no celular.'}
+function askNotif(){if(LN){nativeSoon();return}try{if(!('Notification' in window)||Notification.permission!=='default')return;if(localStorage.getItem(LS+'.asked'))return;localStorage.setItem(LS+'.asked','1');
+  const p=Notification.requestPermission();p&&p.catch&&p.catch(()=>{})}catch(e){}}
+const FIRED=LS+'.fired';
+function firedSet(){try{return new Set(JSON.parse(localStorage.getItem(FIRED)||'[]'))}catch(e){return new Set()}}
+let alarmT;
+function fireAlert(i,k,at){const mins=Math.max(1,Math.round((at-Date.now())/60000)),em=mins>=55?'em 1 hora':'em '+mins+' min';
+  const a=$('#alarm');a.innerHTML=`<div class="ah">${ic('bell')}Tarefa importante ${em}</div><b></b><small></small><div class="ab"><button class="btn out" data-al-go>Ver tarefa</button><button class="btn pri" data-al-ok>Ok</button></div>`;
+  a.querySelector('b').textContent=i.t;a.querySelector('small').textContent=`${dayLabel(k)} às ${i.time}`;
+  a.classList.add('on');chime();try{navigator.vibrate&&navigator.vibrate([220,120,220])}catch(e){}
+  if(canNotif())try{new Notification('Tarefa importante '+em,{body:`${i.t} · às ${i.time}`,tag:'imp-'+(i.rid||i.id)+k})}catch(e){}
+  const hide=()=>{a.classList.remove('on');clearTimeout(alarmT)};
+  a.querySelector('[data-al-ok]').onclick=hide;
+  a.querySelector('[data-al-go]').onclick=()=>{hide();const h=$('#hello');if(h)h.remove();document.body.style.overflow='';sel=k;tab='hoje';openList=null;close();render();
+    const li=[...document.querySelectorAll('.item')].find(x=>x.textContent.includes(i.t));if(li){li.classList.add('hl');li.scrollIntoView({block:'center',behavior:'smooth'})}};
+  clearTimeout(alarmT);alarmT=setTimeout(hide,60000)}
+function checkAlerts(){if(NATIVE)return;const now=Date.now(),f=firedSet();let changed=false;
+  for(const k of [today(),key(addD(new Date(),1))])for(const i of dayItems(k)){
+    if(i.tag!=='importante'||!i.time||i.d||!i.alerts||!i.alerts.length)continue;
+    const at=parse(k);at.setHours(+i.time.slice(0,2),+i.time.slice(3),0,0);const T=at.getTime();if(now>=T)continue;
+    const base=(i.rid?'r'+i.rid:i.id)+'|'+k+'|',due=i.alerts.filter(a=>now>=T-a*60000&&!f.has(base+a));
+    if(due.length){i.alerts.forEach(a=>{if(now>=T-a*60000)f.add(base+a)});changed=true;fireAlert(i,k,T)}}
+  if(changed)try{localStorage.setItem(FIRED,JSON.stringify([...f].slice(-400)))}catch(e){}}
+setTimeout(checkAlerts,2500);setInterval(checkAlerts,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAlerts()});
+let lastDay=today();setInterval(()=>{const t=today();if(t!==lastDay){if(sel===lastDay)sel=t;lastDay=t;render()}},60000);
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "checklist-pet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Checklist com calendário, temas e avisos de tarefas importantes",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "android:criar": "npx cap add android && node scripts/setup-android.mjs && npm run icones -- --android && npx cap sync android",
+    "android:atualizar": "npx cap sync android",
+    "android:abrir": "npx cap open android",
+    "ios:criar": "npx cap add ios && npm run icones -- --ios && npx cap sync ios",
+    "ios:atualizar": "npx cap sync ios",
+    "ios:abrir": "npx cap open ios",
+    "icones": "npx capacitor-assets generate --iconBackgroundColor \"#2B2F9E\" --iconBackgroundColorDark \"#2B2F9E\" --splashBackgroundColor \"#111B45\" --splashBackgroundColorDark \"#111B45\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/assets": "^4.0.0"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "appId": "com.checklistpet.app",
+  "appName": "Checklist",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_paw",
+      "iconColor": "#8054D8",
+      "presentationOptions": ["banner", "sound", "list"]
+    }
+  }
+}
