@@ -27,4 +27,22 @@ const drawable = 'android/app/src/main/res/drawable';
 mkdirSync(drawable, { recursive: true });
 copyFileSync('native/android/ic_stat_paw.xml', `${drawable}/ic_stat_paw.xml`);
 console.log('Ícone de notificação copiado.');
+// 3) Na nuvem: assinatura fixa, para as atualizações instalarem por cima da versão anterior
+if (process.env.CHECKLIST_KEYSTORE) {
+  const g = 'android/app/build.gradle';
+  let gr = readFileSync(g, 'utf8');
+  if (!gr.includes('CHECKLIST_KEYSTORE')) {
+    gr = gr.replace(/android \{/, `android {
+    signingConfigs {
+        debug {
+            storeFile file(System.getenv('CHECKLIST_KEYSTORE'))
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }`);
+    writeFileSync(g, gr);
+    console.log('Assinatura fixa configurada.');
+  }
+}
 console.log('Pronto! Agora rode: npm run android:abrir');

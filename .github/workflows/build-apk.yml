@@ -35,14 +35,19 @@ jobs:
       - name: Guardar a chave de assinatura entre versoes
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: checklist-assinatura-v1
+          path: ~/checklist-chave/debug.keystore
+          key: checklist-assinatura-v2
 
-      - name: Chave fixa (para as atualizacoes instalarem por cima)
-        if: ${{ env.KS != '' }}
+      - name: Criar a chave (so na primeira vez)
         run: |
-          mkdir -p ~/.android
-          echo "$KS" | base64 -d > ~/.android/debug.keystore
+          mkdir -p ~/checklist-chave
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > ~/checklist-chave/debug.keystore; fi
+          if [ ! -f ~/checklist-chave/debug.keystore ]; then
+            keytool -genkeypair -keystore ~/checklist-chave/debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            echo "Chave nova criada"
+          else echo "Usando a chave guardada"; fi
+          echo "CHECKLIST_KEYSTORE=$HOME/checklist-chave/debug.keystore" >> $GITHUB_ENV
 
       - name: Montar o app
         run: |
