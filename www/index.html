@@ -287,6 +287,9 @@ main{padding:0 14px}
 [data-skin=brisa] .hero{background-image:url(img/banner_brisa.jpg)}
 [data-skin=pessego]{--bg:#FDF5EF;--card:#FFFBF8;--ink:#4E3A30;--mut:#957A6B;--line:#F1DDD0;--track:#F5E7DD;--purple:#DB8A68;--accd:#A9573A;--sky:#EDC170;--lav:#C9896D;--indigo:#F8ECE3}
 [data-skin=pessego] .hero{background-image:url(img/banner_pessego.jpg)}
+.sw{flex:none;width:48px;height:28px;border-radius:99px;background:var(--track);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+[aria-checked=true] .sw{background:var(--purple)}[aria-checked=true] .sw::after{transform:translateX(20px)}
 .themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .theme{border-radius:18px;padding:10px;text-align:left;border:2px solid var(--line);background:var(--card)}
 .theme[aria-pressed=true]{border-color:var(--purple);box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 30%,transparent)}
@@ -415,7 +418,7 @@ const LS='checklistVet.v1';
 let S={lists:{}}, tab='hoje', sel=today(), openList=null, col=null, firstSnap=true;
 const dirty=new Set(), timers={}, writing={};
 try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.lists)S={lists:d.lists}}catch(e){}
-try{const t=localStorage.getItem(LS+'.tab');if(t)tab=t}catch(e){}
+let goToday=true;try{goToday=localStorage.getItem(LS+'.goToday')!=='0';const t=localStorage.getItem(LS+'.tab');if(t&&!goToday)tab=t}catch(e){}
 const cache=()=>{try{const o={};for(const[k,l]of Object.entries(S.lists))if(!(l.temp&&!l.items.length))o[k]=l;localStorage.setItem(LS,JSON.stringify({lists:o}))}catch(e){}};
 const regular=()=>Object.values(S.lists).filter(l=>!l.kind&&!(l.temp&&!l.items.length)).sort((a,b)=>a.created-b.created);
 const did=k=>'d'+k;
@@ -427,7 +430,7 @@ const clean=l=>{const o={id:l.id,name:l.name,created:l.created,items:l.items.map
 function parseItem(i){const o={id:String(i.id),t:String(i.t??''),d:!!i.d,tag:String(i.tag||'geral'),at:i.at||null};
   if(i.rid)o.rid=String(i.rid);if(i.skip)o.skip=true;if(Array.isArray(i.days))o.days=i.days.map(Number).filter(n=>n>=0&&n<7);
   if(i.start)o.start=String(i.start);if(i.end)o.end=String(i.end);
-  if(/^\d\d:\d\d$/.test(i.time||''))o.time=i.time;if(Array.isArray(i.alerts))o.alerts=i.alerts.map(Number).filter(n=>n===30||n===60);return o}
+  if(/^\d\d:\d\d$/.test(i.time||''))o.time=i.time;if(Array.isArray(i.alerts))o.alerts=i.alerts.map(Number).filter(n=>n===30||n===60||n===1440);return o}
 function save(id){const l=S.lists[id];if(l)delete l.temp;cache();if(typeof nativeSoon==='function')nativeSoon();if(!col)return;dirty.add(id);clearTimeout(timers[id]);timers[id]=setTimeout(()=>flush(id),450)}
 async function flush(id,retry){
   if(writing[id]){timers[id]=setTimeout(()=>flush(id),300);return}
@@ -506,7 +509,7 @@ function close(){$('#scrim').classList.remove('on')}
 const chips=sel=>`<div class="chips">${Object.entries(TAGS).map(([k,[n,i,c]])=>`<button type="button" class="chip c-${c}" data-tag="${k}" aria-pressed="${k===sel}">${ic(i)}${n}</button>`).join('')}</div>`;
 function pickChips(s){s.querySelectorAll('.chip[data-tag]').forEach(b=>b.onclick=()=>{s.querySelectorAll('.chip[data-tag]').forEach(x=>x.setAttribute('aria-pressed',x===b));const ib=s.querySelector('.impbox');if(ib)ib.hidden=b.dataset.tag!=='importante'})}
 const impBlock=(tag,time,alerts)=>`<div class="impbox" ${tag==='importante'?'':'hidden'}><span class="lbl">${ic('clock')}Horário</span><input type="time" class="field" id="itime" value="${esc(time||'')}">
-  <span class="lbl">${ic('bell')}Avisar antes</span><div class="chips">${[[60,'1 hora antes'],[30,'30 min antes']].map(([m,n])=>`<button type="button" class="chip c-imp" data-al="${m}" aria-pressed="${(alerts||[]).includes(m)}">${ic('bell')}${n}</button>`).join('')}</div>
+  <span class="lbl">${ic('bell')}Avisar antes</span><div class="chips">${[[1440,'24 horas antes'],[60,'1 hora antes'],[30,'30 min antes']].map(([m,n])=>`<button type="button" class="chip c-imp" data-al="${m}" aria-pressed="${(alerts||[]).includes(m)}">${ic('bell')}${n}</button>`).join('')}</div>
   <p class="note" id="nhint"></p></div>`;
 function impWire(s){s.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');notifHint(s)});notifHint(s)}
 function impRead(s){if(selTag(s)!=='importante')return{};const t=s.querySelector('#itime').value,al=[...s.querySelectorAll('[data-al][aria-pressed=true]')].map(b=>+b.dataset.al);
@@ -698,14 +701,17 @@ function settingsSheet(){const synced=!!col&&!firstSnap,ls=Object.values(S.lists
    <div class="card" style="padding:14px;display:flex;gap:12px;align-items:center">${ic(synced?'cloud':'phone')}<div><b>${synced?'Salvo na sua conta':NATIVE?'Salvo neste celular':'Salvo neste aparelho'}</b><div class="note" style="margin:2px 0 0">${synced?'Seus dias e listas acompanham você em qualquer aparelho em que entrar com a mesma conta Claude.':NATIVE?'Tudo fica guardado neste celular. Faça um backup de vez em quando.':'Entre na sua conta Claude para salvar também na nuvem. Faça um backup de vez em quando.'}</div></div></div>
    <span class="lbl">Tema</span>
    <div class="themes">${Object.entries(THEMES).map(([k,t])=>`<button class="theme" data-th="${k}" aria-pressed="${k===skin}"><div class="pv" style="background:${t.pv}">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>
+   <span class="lbl">Ao abrir o app</span>
+   <button class="card mi" id="gtd" role="switch" aria-checked="${goToday}" style="width:100%;justify-content:space-between">${ic('calt')}<span style="flex:1">Sempre voltar para o dia de hoje ao fechar o app</span><span class="sw"></span></button>
    <span class="lbl">Avisos de tarefas importantes</span>
-   <div class="card" style="padding:14px"><p class="note" style="margin:0 0 10px">${NATIVE?'O celular avisa com notificações 1 hora e 30 min antes, mesmo com o app fechado.':(canNotif()?'Notificações ativadas.':'Os avisos aparecem dentro do app, com som e vibração, enquanto ele estiver aberto.')+' Com o app fechado, o celular não consegue avisar por aqui.'}</p>
-   <div class="row2" style="margin-top:0">${NATIVE?`<button class="btn out" id="nexact">${ic('clock')}Avisos no horário exato</button>`:('Notification' in window)&&Notification.permission==='default'?`<button class="btn out" id="nperm">${ic('bell')}Ativar notificações</button>`:''}<button class="btn out" id="ntest">${ic('bell')}Testar aviso</button></div></div>
+   <div class="card" style="padding:14px"><p class="note" style="margin:0 0 10px">${NATIVE?'O celular avisa com notificações (24 h, 1 h ou 30 min antes, como você escolher), mesmo com o app fechado.':(canNotif()?'Notificações ativadas.':'Os avisos aparecem dentro do app, com som e vibração, enquanto ele estiver aberto.')+' Com o app fechado, o celular não consegue avisar por aqui.'}</p>
+   <div class="row2" style="margin-top:0">${NATIVE?`<button class="btn out" id="nexact">${ic('clock')}Horário exato</button>`:('Notification' in window)&&Notification.permission==='default'?`<button class="btn out" id="nperm">${ic('bell')}Ativar notificações</button>`:''}<button class="btn out" id="ntest">${ic('bell')}Testar aviso</button></div></div>
    <span class="lbl">Backup</span>
    <div class="row2" style="margin-top:0"><button class="btn out" id="bexp">${ic('copy')}Copiar backup</button><button class="btn out" id="bimp">${ic('undo')}Restaurar</button></div>
    <div id="bbox"></div>
    <p class="note">Versículos: Bíblia Livre (BLIVRE), Copyright © Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 4.0 Brasil. Reprodução permitida desde que mencionados fonte e autores.</p>
    <p class="note">${regular().length} lista${regular().length===1?'':'s'} · ${ls.filter(l=>l.kind==='day').length} dias planejados · ${S.lists.routines?S.lists.routines.items.length:0} tarefas que se repetem</p>`,s=>{
+    s.querySelector('#gtd').onclick=e=>{goToday=!goToday;e.currentTarget.setAttribute('aria-checked',goToday);try{localStorage.setItem(LS+'.goToday',goToday?'1':'0')}catch(err){}};
     const np=s.querySelector('#nperm');if(np)np.onclick=async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'Notificações ativadas':'O navegador não liberou notificações aqui — os avisos continuam dentro do app.')}catch(e){toast('O navegador não liberou notificações aqui — os avisos continuam dentro do app.')}};
     const nx=s.querySelector('#nexact');if(nx)nx.onclick=async()=>{try{const r=await LN.checkExactNotificationSetting();if(r&&r.exact_alarm==='granted'){toast('Avisos no horário exato já estão liberados')}else await LN.changeExactNotificationSetting()}catch(e){toast('Neste celular os avisos já funcionam no horário.')}};
     s.querySelector('#ntest').onclick=NATIVE?async()=>{close();try{const p=await LN.requestPermissions();if(p.display!=='granted'){toast('Permita as notificações do app nas configurações do celular.');return}
@@ -787,12 +793,12 @@ async function syncNative(){if(nBusy){nAgain=true;return}nBusy=true;
     if(old.length)await LN.cancel({notifications:old.map(id=>({id}))});
     if(list.length){const p=await LN.checkPermissions();
       if(p.display!=='granted'){const r=await LN.requestPermissions();if(r.display!=='granted'){localStorage.setItem(LS+'.nids','[]');return}}
-      await LN.schedule({notifications:list.map(n=>({id:hid(n.key),title:'Tarefa importante '+(n.a===60?'em 1 hora':'em 30 min'),body:`${n.i.t} · ${dayLabel(n.k)} às ${n.i.time}`,
+      await LN.schedule({notifications:list.map(n=>({id:hid(n.key),title:'Tarefa importante '+(n.a===1440?'amanhã':n.a===60?'em 1 hora':'em 30 min'),body:`${n.i.t} · ${dayLabel(n.k)} às ${n.i.time}`,
         schedule:{at:new Date(n.at),allowWhileIdle:true},channelId:'importantes',extra:{k:n.k}}))})}
     localStorage.setItem(LS+'.nids',JSON.stringify(list.map(n=>hid(n.key))));
   }catch(e){console.warn('notificações',e)}finally{nBusy=false;if(nAgain){nAgain=false;nativeSoon()}}}
 if(LN){
-  try{const c=LN.createChannel&&LN.createChannel({id:'importantes',name:'Tarefas importantes',description:'Avisos 1 hora e 30 min antes',importance:5,visibility:1,vibration:true});c&&c.catch&&c.catch(()=>{})}catch(e){}
+  try{const c=LN.createChannel&&LN.createChannel({id:'importantes',name:'Tarefas importantes',description:'Avisos 24 horas, 1 hora e 30 min antes',importance:5,visibility:1,vibration:true});c&&c.catch&&c.catch(()=>{})}catch(e){}
   try{LN.addListener('localNotificationActionPerformed',ev=>{const k=ev&&ev.notification&&ev.notification.extra&&ev.notification.extra.k;if(!k)return;
     const h=$('#hello');if(h)h.remove();document.body.style.overflow='';sel=k;tab='hoje';openList=null;close();render()})}catch(e){}
   nativeSoon();document.addEventListener('visibilitychange',()=>{if(!document.hidden)nativeSoon()});
@@ -811,7 +817,8 @@ function askNotif(){if(LN){nativeSoon();return}try{if(!('Notification' in window
 const FIRED=LS+'.fired';
 function firedSet(){try{return new Set(JSON.parse(localStorage.getItem(FIRED)||'[]'))}catch(e){return new Set()}}
 let alarmT;
-function fireAlert(i,k,at){const mins=Math.max(1,Math.round((at-Date.now())/60000)),em=mins>=55?'em 1 hora':'em '+mins+' min';
+const emTxt=mins=>mins>=1380?'amanhã':mins>=120?'em '+Math.round(mins/60)+' horas':mins>=55?'em 1 hora':'em '+mins+' min';
+function fireAlert(i,k,at){const mins=Math.max(1,Math.round((at-Date.now())/60000)),em=emTxt(mins);
   const a=$('#alarm');a.innerHTML=`<div class="ah">${ic('bell')}Tarefa importante ${em}</div><b></b><small></small><div class="ab"><button class="btn out" data-al-go>Ver tarefa</button><button class="btn pri" data-al-ok>Ok</button></div>`;
   a.querySelector('b').textContent=i.t;a.querySelector('small').textContent=`${dayLabel(k)} às ${i.time}`;
   a.classList.add('on');chime();try{navigator.vibrate&&navigator.vibrate([220,120,220])}catch(e){}
@@ -830,6 +837,16 @@ function checkAlerts(){if(NATIVE)return;const now=Date.now(),f=firedSet();let ch
   if(changed)try{localStorage.setItem(FIRED,JSON.stringify([...f].slice(-400)))}catch(e){}}
 setTimeout(checkAlerts,2500);setInterval(checkAlerts,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAlerts()});
+/* ---------- ao fechar o app, voltar para Hoje ---------- */
+function backToToday(){sel=today();tab='hoje';openList=null;close();try{localStorage.setItem(LS+'.tab','hoje')}catch(e){}render();scrollTo({top:0})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&goToday)backToToday()});
+if(NATIVE){const APP=(CAP.Plugins&&CAP.Plugins.App)||(CAP.registerPlugin&&CAP.registerPlugin('App'));
+  if(APP)try{APP.addListener('backButton',()=>{
+    if($('#scrim').classList.contains('on')){close();return}
+    const h=$('#hello');if(h){h.querySelector('#hGo').click();return}
+    if(tab!=='hoje'||sel!==today()||openList){backToToday();return}
+    const p=APP.minimizeApp?APP.minimizeApp():APP.exitApp();p&&p.catch&&p.catch(()=>APP.exitApp())})}catch(e){}}
+
 let lastDay=today();setInterval(()=>{const t=today();if(t!==lastDay){if(sel===lastDay)sel=t;lastDay=t;render()}},60000);
 render();
 }
