@@ -842,10 +842,9 @@ function backToToday(){sel=today();tab='hoje';openList=null;close();try{localSto
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&goToday)backToToday()});
 if(NATIVE){const APP=(CAP.Plugins&&CAP.Plugins.App)||(CAP.registerPlugin&&CAP.registerPlugin('App'));
   if(APP)try{APP.addListener('backButton',()=>{
-    if($('#scrim').classList.contains('on')){close();return}
-    const h=$('#hello');if(h){h.querySelector('#hGo').click();return}
-    if(tab!=='hoje'||sel!==today()||openList){backToToday();return}
-    const p=APP.minimizeApp?APP.minimizeApp():APP.exitApp();p&&p.catch&&p.catch(()=>APP.exitApp())})}catch(e){}}
+    const h=$('#hello'),noHoje=!h&&!$('#scrim').classList.contains('on')&&tab==='hoje'&&sel===today()&&!openList;
+    if(!noHoje){if(h){h.remove();document.body.style.overflow=''}$('#alarm').classList.remove('on');backToToday();return}
+    const p=APP.exitApp();p&&p.catch&&p.catch(()=>{})})}catch(e){}}
 
 let lastDay=today();setInterval(()=>{const t=today();if(t!==lastDay){if(sel===lastDay)sel=t;lastDay=t;render()}},60000);
 render();
